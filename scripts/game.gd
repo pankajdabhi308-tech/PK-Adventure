@@ -64,6 +64,7 @@ func _build_world() -> void:
 	for i in range(5):
 		_make_coin(Vector3(-1.8 + i * 0.9, 1.35, -6.5 - i * 4.3))
 	_make_finish_flag(Vector3(0, 0.3, -31.5))
+	_make_finish_trigger()
 
 func _make_tree(pos: Vector3) -> void:
 	var trunk := MeshInstance3D.new()
@@ -207,3 +208,22 @@ func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, act
 	button.button_down.connect(func(): Input.action_press(action))
 	button.button_up.connect(func(): Input.action_release(action))
 	layer.add_child(button)
+
+
+func _make_finish_trigger() -> void:
+	var finish_area := Area3D.new()
+	finish_area.name = "FinishTrigger"
+	finish_area.position = Vector3(0, 1.0, -31.5)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(4.0, 3.0, 3.0)
+	collision.shape = shape
+	finish_area.add_child(collision)
+	finish_area.body_entered.connect(_on_finish_body_entered)
+	add_child(finish_area)
+
+func _on_finish_body_entered(body: Node3D) -> void:
+	if body != player:
+		return
+	message_label.text = "LEVEL COMPLETE!  Coins: %d / 5" % coin_count
+	player.set_physics_process(false)
