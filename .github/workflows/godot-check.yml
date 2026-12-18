@@ -13,15 +13,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Validate project files
+
+      - name: Install Godot 4.3 headless
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+          sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+
+      - name: Parse and import project
+        run: godot --headless --editor --path . --quit
+
+      - name: Verify required project files
         run: |
           test -f project.godot
           test -f scenes/main.tscn
           test -f scripts/game.gd
           test -f scripts/player.gd
           grep -q 'run/main_scene="res://scenes/main.tscn"' project.godot
+
       - name: Create source archive
         run: zip -r pk-adventure-source.zip project.godot scenes scripts README.md
+
       - name: Upload source archive
         uses: actions/upload-artifact@v4
         with:
