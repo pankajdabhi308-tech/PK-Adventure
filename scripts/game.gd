@@ -5,6 +5,8 @@ var player: CharacterBody3D
 var coin_count: int = 0
 var coin_label: Label
 var message_label: Label
+var restart_button: Button
+var level_completed: bool = false
 
 func _ready() -> void:
 	_build_world()
@@ -108,10 +110,12 @@ func _make_coin(pos: Vector3) -> void:
 func _on_coin_body_entered(body: Node3D, coin: Area3D) -> void:
 	if body == player:
 		coin_count += 1
-		coin_label.text = "Coins: %d" % coin_count
+		coin_label.text = "Coins: %d / 5" % coin_count
 		coin.queue_free()
 		if coin_count >= 5:
-			message_label.text = "Great! All coins collected!"
+			message_label.text = "Great! All coins collected. Reach the red flag!"
+		else:
+			message_label.text = "Find the remaining coins!"
 
 func _make_finish_flag(pos: Vector3) -> void:
 	var pole := MeshInstance3D.new()
@@ -184,8 +188,12 @@ func _build_hud() -> void:
 	column.add_child(coin_label)
 	message_label = Label.new()
 	message_label.text = "Reach the red flag!"
-	message_label.position = Vector2(0, 92)
 	column.add_child(message_label)
+	restart_button = Button.new()
+	restart_button.text = "Play Again"
+	restart_button.visible = false
+	restart_button.pressed.connect(_restart_level)
+	column.add_child(restart_button)
 	_add_touch_button(layer, "◀", Vector2(30, -125), "move_left")
 	_add_touch_button(layer, "▶", Vector2(145, -125), "move_right")
 	_add_touch_button(layer, "▲", Vector2(87, -235), "move_forward")
@@ -223,7 +231,16 @@ func _make_finish_trigger() -> void:
 	add_child(finish_area)
 
 func _on_finish_body_entered(body: Node3D) -> void:
-	if body != player:
+	if body != player or level_completed:
 		return
+	if coin_count < 5:
+		message_label.text = "Collect all 5 coins first! (%d / 5)" % coin_count
+		return
+	level_completed = true
 	message_label.text = "LEVEL COMPLETE!  Coins: %d / 5" % coin_count
+	player.velocity = Vector3.ZERO
 	player.set_physics_process(false)
+	restart_button.visible = true
+
+func _restart_level() -> void:
+	get_tree().reload_current_scene()
