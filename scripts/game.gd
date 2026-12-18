@@ -1,0 +1,209 @@
+extends Node3D
+
+const PlayerScript = preload("res://scripts/player.gd")
+var player: CharacterBody3D
+var coin_count: int = 0
+var coin_label: Label
+var message_label: Label
+
+func _ready() -> void:
+	_build_world()
+	_build_player()
+	_build_camera()
+	_build_hud()
+
+func _material(color: Color, roughness: float = 0.85) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = roughness
+	return material
+
+func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color, name: String = "Block") -> MeshInstance3D:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = name
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = size
+	mesh_instance.mesh = box_mesh
+	mesh_instance.position = pos
+	mesh_instance.material_override = _material(color)
+	parent.add_child(mesh_instance)
+	var body := StaticBody3D.new()
+	body.position = pos
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	body.add_child(collision)
+	parent.add_child(body)
+	return mesh_instance
+
+func _build_world() -> void:
+	var world_env := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = Sky.new()
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.78, 0.86, 1.0)
+	env.ambient_light_energy = 0.8
+	world_env.environment = env
+	add_child(world_env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-48, -32, 0)
+	sun.light_energy = 1.25
+	add_child(sun)
+
+	_box(self, Vector3(0, -0.5, 0), Vector3(80, 1, 80), Color(0.25, 0.68, 0.31), "Island Ground")
+	_box(self, Vector3(0, 0.0, -8), Vector3(8, 0.6, 7), Color(0.35, 0.75, 0.35), "Start Meadow")
+	_box(self, Vector3(0, 0.5, -17), Vector3(5, 0.6, 4), Color(0.45, 0.62, 0.88), "Cloud Platform")
+	_box(self, Vector3(3, 1.1, -23), Vector3(5, 0.6, 4), Color(0.95, 0.62, 0.25), "Sunset Platform")
+	_box(self, Vector3(0, 0.2, -30), Vector3(8, 0.6, 6), Color(0.34, 0.72, 0.39), "Finish Meadow")
+	_make_tree(Vector3(-7, 0, -6))
+	_make_tree(Vector3(7, 0, -9))
+	_make_tree(Vector3(-8, 0, -25))
+	_make_tree(Vector3(8, 0, -29))
+	for i in range(5):
+		_make_coin(Vector3(-1.8 + i * 0.9, 1.35, -6.5 - i * 4.3))
+	_make_finish_flag(Vector3(0, 0.3, -31.5))
+
+func _make_tree(pos: Vector3) -> void:
+	var trunk := MeshInstance3D.new()
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.22
+	trunk_mesh.bottom_radius = 0.32
+	trunk_mesh.height = 1.8
+	trunk.mesh = trunk_mesh
+	trunk.position = pos + Vector3(0, 0.9, 0)
+	trunk.material_override = _material(Color(0.42, 0.22, 0.1))
+	add_child(trunk)
+	var crown := MeshInstance3D.new()
+	var crown_mesh := SphereMesh.new()
+	crown_mesh.radius = 1.0
+	crown_mesh.height = 1.8
+	crown.mesh = crown_mesh
+	crown.position = pos + Vector3(0, 2.1, 0)
+	crown.material_override = _material(Color(0.12, 0.48, 0.2))
+	add_child(crown)
+
+func _make_coin(pos: Vector3) -> void:
+	var coin := Area3D.new()
+	coin.position = pos
+	var visual := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.38
+	mesh.bottom_radius = 0.38
+	mesh.height = 0.12
+	visual.mesh = mesh
+	visual.rotation_degrees.x = 90
+	visual.material_override = _material(Color(1.0, 0.78, 0.08), 0.35)
+	coin.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.65
+	collision.shape = shape
+	coin.add_child(collision)
+	coin.body_entered.connect(_on_coin_body_entered.bind(coin))
+	add_child(coin)
+
+func _on_coin_body_entered(body: Node3D, coin: Area3D) -> void:
+	if body == player:
+		coin_count += 1
+		coin_label.text = "Coins: %d" % coin_count
+		coin.queue_free()
+		if coin_count >= 5:
+			message_label.text = "Great! All coins collected!"
+
+func _make_finish_flag(pos: Vector3) -> void:
+	var pole := MeshInstance3D.new()
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.07
+	pole_mesh.bottom_radius = 0.07
+	pole_mesh.height = 3.2
+	pole.mesh = pole_mesh
+	pole.position = pos + Vector3(0, 1.6, 0)
+	pole.material_override = _material(Color(0.9, 0.9, 0.85))
+	add_child(pole)
+	var flag := MeshInstance3D.new()
+	var flag_mesh := BoxMesh.new()
+	flag_mesh.size = Vector3(1.2, 0.7, 0.08)
+	flag.mesh = flag_mesh
+	flag.position = pos + Vector3(0.55, 2.65, 0)
+	flag.material_override = _material(Color(1.0, 0.25, 0.22))
+	add_child(flag)
+
+func _build_player() -> void:
+	player = CharacterBody3D.new()
+	player.name = "PKHero"
+	player.set_script(PlayerScript)
+	player.position = Vector3(0, 1.2, 0)
+	var collision := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.42
+	capsule.height = 1.7
+	collision.shape = capsule
+	player.add_child(collision)
+	var body_mesh := MeshInstance3D.new()
+	var capsule_mesh := CapsuleMesh.new()
+	capsule_mesh.radius = 0.42
+	capsule_mesh.height = 1.7
+	body_mesh.mesh = capsule_mesh
+	body_mesh.material_override = _material(Color(0.12, 0.42, 0.95))
+	player.add_child(body_mesh)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.34
+	head_mesh.height = 0.68
+	head.mesh = head_mesh
+	head.position = Vector3(0, 0.95, 0)
+	head.material_override = _material(Color(1.0, 0.73, 0.48))
+	player.add_child(head)
+	add_child(player)
+
+func _build_camera() -> void:
+	var camera := Camera3D.new()
+	camera.position = Vector3(0, 7, 10)
+	camera.rotation_degrees = Vector3(-25, 0, 0)
+	camera.current = true
+	player.add_child(camera)
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(18, 18)
+	panel.custom_minimum_size = Vector2(230, 76)
+	layer.add_child(panel)
+	var column := VBoxContainer.new()
+	panel.add_child(column)
+	var title := Label.new()
+	title.text = "PK ADVENTURE"
+	title.add_theme_font_size_override("font_size", 22)
+	column.add_child(title)
+	coin_label = Label.new()
+	coin_label.text = "Coins: 0 / 5"
+	column.add_child(coin_label)
+	message_label = Label.new()
+	message_label.text = "Reach the red flag!"
+	message_label.position = Vector2(0, 92)
+	column.add_child(message_label)
+	_add_touch_button(layer, "◀", Vector2(30, -125), "move_left")
+	_add_touch_button(layer, "▶", Vector2(145, -125), "move_right")
+	_add_touch_button(layer, "▲", Vector2(87, -235), "move_forward")
+	_add_touch_button(layer, "▼", Vector2(87, -15), "move_back")
+	_add_touch_button(layer, "JUMP", Vector2(-145, -70), "jump")
+
+func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, action: String) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(82, 64)
+	button.anchor_left = 1.0
+	button.anchor_right = 1.0
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	button.offset_left = offset.x
+	button.offset_right = offset.x + 82
+	button.offset_top = offset.y
+	button.offset_bottom = offset.y + 64
+	button.add_theme_font_size_override("font_size", 22)
+	button.button_down.connect(func(): Input.action_press(action))
+	button.button_up.connect(func(): Input.action_release(action))
+	layer.add_child(button)
