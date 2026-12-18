@@ -13,7 +13,13 @@ An original offline 3D cartoon platform-adventure game for Android.
 Godot 4.x (GDScript).
 
 ## Development status
-Initial repository setup. The playable prototype and Android build pipeline are being added incrementally; no release APK is available yet.
+The first playable level is under active development. The level currently includes a hero, touch controls, five collectible coins, a finish gate, and a replay action. Godot headless validation runs on every push.
+
+An Android debug APK workflow is configured in GitHub Actions. It must complete successfully and produce a downloadable APK artifact before the build is considered ready for device testing. A signed Play Store release build is a separate later step.
 
 ## Copyright
 All game characters, names, art, audio, and level designs are intended to be original. Do not include copied assets from third-party games.
+
+## Android test build
+When the **Android APK build** GitHub Actions workflow succeeds, download the `PKAdventure-debug-apk` artifact from that run. This is a debug/testing build, not a Play Store release.
+
