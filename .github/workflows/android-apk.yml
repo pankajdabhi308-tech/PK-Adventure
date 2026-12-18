@@ -57,6 +57,9 @@ jobs:
           [resource]
           export/android/android_sdk_path = "/usr/local/lib/android/sdk"
           export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$RUNNER_TEMP/pk-adventure-debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
           EOF
 
       - name: Export Android debug APK
@@ -66,7 +69,7 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/PKAdventure-debug.apk
+          godot --headless --verbose --path . --export-debug "Android" build/PKAdventure-debug.apk
           test -s build/PKAdventure-debug.apk
           file build/PKAdventure-debug.apk
 
