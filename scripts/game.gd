@@ -14,6 +14,13 @@ func _ready() -> void:
 	_build_camera()
 	_build_hud()
 
+func _process(delta: float) -> void:
+	for coin in get_tree().get_nodes_in_group("collectible_coins"):
+		if is_instance_valid(coin):
+			coin.rotate_y(delta * 2.2)
+			var base_y: float = coin.get_meta("base_y")
+			coin.position.y = base_y + sin(Time.get_ticks_msec() * 0.002 + coin.position.z) * 0.12
+
 func _material(color: Color, roughness: float = 0.85) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
@@ -54,17 +61,25 @@ func _build_world() -> void:
 	sun.light_energy = 1.25
 	add_child(sun)
 
-	_box(self, Vector3(0, -0.5, 0), Vector3(80, 1, 80), Color(0.25, 0.68, 0.31), "Island Ground")
+	_box(self, Vector3(0, -5.0, 0), Vector3(90, 1, 90), Color(0.10, 0.42, 0.72), "Ocean Base")
+	_box(self, Vector3(0, 0.0, 0), Vector3(8, 0.6, 8), Color(0.30, 0.70, 0.32), "Starting Island")
 	_box(self, Vector3(0, 0.0, -8), Vector3(8, 0.6, 7), Color(0.35, 0.75, 0.35), "Start Meadow")
 	_box(self, Vector3(0, 0.5, -17), Vector3(5, 0.6, 4), Color(0.45, 0.62, 0.88), "Cloud Platform")
 	_box(self, Vector3(3, 1.1, -23), Vector3(5, 0.6, 4), Color(0.95, 0.62, 0.25), "Sunset Platform")
 	_box(self, Vector3(0, 0.2, -30), Vector3(8, 0.6, 6), Color(0.34, 0.72, 0.39), "Finish Meadow")
-	_make_tree(Vector3(-7, 0, -6))
-	_make_tree(Vector3(7, 0, -9))
-	_make_tree(Vector3(-8, 0, -25))
-	_make_tree(Vector3(8, 0, -29))
-	for i in range(5):
-		_make_coin(Vector3(-1.8 + i * 0.9, 1.35, -6.5 - i * 4.3))
+	_make_tree(Vector3(-3.0, 0.3, -1.5))
+	_make_tree(Vector3(3.0, 0.3, -1.5))
+	_make_tree(Vector3(-3.0, 0.3, -8.0))
+	_make_tree(Vector3(3.0, 0.3, -8.0))
+	var coin_positions := [
+		Vector3(0, 1.35, -1.8),
+		Vector3(-1.8, 1.35, -7.5),
+		Vector3(0, 1.85, -17.0),
+		Vector3(3.0, 2.0, -23.0),
+		Vector3(0, 1.35, -30.0)
+	]
+	for coin_position in coin_positions:
+		_make_coin(coin_position)
 	_make_finish_flag(Vector3(0, 0.3, -31.5))
 	_make_finish_trigger()
 
@@ -90,6 +105,8 @@ func _make_tree(pos: Vector3) -> void:
 func _make_coin(pos: Vector3) -> void:
 	var coin := Area3D.new()
 	coin.position = pos
+	coin.add_to_group("collectible_coins")
+	coin.set_meta("base_y", pos.y)
 	var visual := MeshInstance3D.new()
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 0.38
