@@ -1,0 +1,29 @@
+name: Godot project validation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate project files
+        run: |
+          test -f project.godot
+          test -f scenes/main.tscn
+          test -f scripts/game.gd
+          test -f scripts/player.gd
+          grep -q 'run/main_scene="res://scenes/main.tscn"' project.godot
+      - name: Create source archive
+        run: zip -r pk-adventure-source.zip project.godot scenes scripts README.md
+      - name: Upload source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: pk-adventure-source
+          path: pk-adventure-source.zip
