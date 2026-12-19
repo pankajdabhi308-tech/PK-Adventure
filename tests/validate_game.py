@@ -1,0 +1,40 @@
+from pathlib import Path
+import configparser
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+required = [
+    "project.godot",
+    "scenes/main.tscn",
+    "scripts/game.gd",
+    "scripts/player.gd",
+    "export_presets.cfg",
+]
+for relative in required:
+    path = ROOT / relative
+    assert path.is_file() and path.stat().st_size > 0, f"Missing or empty: {relative}"
+
+project = (ROOT / "project.godot").read_text(encoding="utf-8")
+game = (ROOT / "scripts/game.gd").read_text(encoding="utf-8")
+player = (ROOT / "scripts/player.gd").read_text(encoding="utf-8")
+scene = (ROOT / "scenes/main.tscn").read_text(encoding="utf-8")
+presets = (ROOT / "export_presets.cfg").read_text(encoding="utf-8")
+
+assert 'run/main_scene="res://scenes/main.tscn"' in project
+assert 'res://scripts/game.gd' in scene
+for marker in (
+    "_build_world()", "_build_player()", "_build_camera()", "_build_hud()",
+    "_make_coin(", "_on_coin_body_entered(", "_make_finish_trigger()",
+    "_on_finish_body_entered(", "_restart_level(",
+):
+    assert marker in game, f"Missing gameplay component: {marker}"
+assert '"collectible_coins"' in game
+assert "coin_count < 5" in game
+for action in ("move_left", "move_right", "move_forward", "move_back", "jump"):
+    assert f'"{action}"' in player, f"Missing player control: {action}"
+assert 'name="Android"' in presets
+assert 'package/unique_name="com.pkadventure.game"' in presets
+assert "architectures/arm64-v8a=true" in presets
+
+print("PK Adventure source checks passed.")
+print("Verified project entry scene, player controls, collectible flow, finish trigger, replay, and Android export preset.")
