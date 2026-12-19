@@ -304,7 +304,7 @@ func _build_hud() -> void:
 	_add_touch_button(layer, "◀", Vector2(30, -125), "move_left")
 	_add_touch_button(layer, "▶", Vector2(145, -125), "move_right")
 	_add_touch_button(layer, "▲", Vector2(87, -235), "move_forward")
-	_add_touch_button(layer, "▼", Vector2(87, -15), "move_back")
+	_add_touch_button(layer, "▼", Vector2(87, -79), "move_back")
 	_add_touch_button(layer, "JUMP", Vector2(-145, -70), "jump")
 
 func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, action: String) -> void:
