@@ -6,6 +6,9 @@ var coin_count: int = 0
 var coin_label: Label
 var message_label: Label
 var restart_button: Button
+var timer_label: Label
+var pause_button: Button
+var elapsed_seconds: float = 0.0
 var level_completed: bool = false
 
 func _ready() -> void:
@@ -15,6 +18,10 @@ func _ready() -> void:
 	_build_hud()
 
 func _process(delta: float) -> void:
+	if not level_completed and not get_tree().paused:
+		elapsed_seconds += delta
+		if is_instance_valid(timer_label):
+			timer_label.text = "Time: %02d:%02d" % [int(elapsed_seconds) / 60, int(elapsed_seconds) % 60]
 	for coin in get_tree().get_nodes_in_group("collectible_coins"):
 		if is_instance_valid(coin):
 			coin.rotate_y(delta * 2.2)
@@ -272,6 +279,9 @@ func _build_hud() -> void:
 	coin_label = Label.new()
 	coin_label.text = "Coins: 0 / 5"
 	column.add_child(coin_label)
+	timer_label = Label.new()
+	timer_label.text = "Time: 00:00"
+	column.add_child(timer_label)
 	message_label = Label.new()
 	message_label.text = "Reach the red flag!"
 	column.add_child(message_label)
@@ -280,6 +290,11 @@ func _build_hud() -> void:
 	restart_button.visible = false
 	restart_button.pressed.connect(_restart_level)
 	column.add_child(restart_button)
+	pause_button = Button.new()
+	pause_button.text = "Pause"
+	pause_button.pressed.connect(_toggle_pause)
+	pause_button.process_mode = Node.PROCESS_MODE_ALWAYS
+	column.add_child(pause_button)
 	_add_touch_button(layer, "◀", Vector2(30, -125), "move_left")
 	_add_touch_button(layer, "▶", Vector2(145, -125), "move_right")
 	_add_touch_button(layer, "▲", Vector2(87, -235), "move_forward")
@@ -328,5 +343,11 @@ func _on_finish_body_entered(body: Node3D) -> void:
 	player.set_physics_process(false)
 	restart_button.visible = true
 
+func _toggle_pause() -> void:
+	var should_pause := not get_tree().paused
+	get_tree().paused = should_pause
+	pause_button.text = "Resume" if should_pause else "Pause"
+
 func _restart_level() -> void:
+	get_tree().paused = false
 	get_tree().reload_current_scene()
