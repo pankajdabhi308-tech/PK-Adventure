@@ -33,6 +33,8 @@ assert "elapsed_seconds" in game and "Time: %02d:%02d" in game
 assert "_load_best_time()" in game and "_save_best_time()" in game
 assert "user://pk_adventure_progress.cfg" in game and "Best: --:--" in game
 assert "PROCESS_MODE_ALWAYS" in game and "get_tree().paused" in game
+assert "Keep the movement pad on the left and jump on the right" in game
+assert "button.anchor_left = 0.0" in game and "button.anchor_left = 1.0" in game
 assert "coin_count < 5" in game
 for action in ("move_left", "move_right", "move_forward", "move_back", "jump"):
     assert f'"{action}"' in player, f"Missing player control: {action}"
