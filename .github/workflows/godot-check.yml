@@ -32,6 +32,9 @@ jobs:
           test -f scripts/player.gd
           grep -q 'run/main_scene="res://scenes/main.tscn"' project.godot
 
+      - name: Run gameplay source checks
+        run: python3 tests/validate_game.py
+
       - name: Create source archive
         run: zip -r pk-adventure-source.zip project.godot scenes scripts README.md
 
