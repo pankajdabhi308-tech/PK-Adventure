@@ -73,6 +73,12 @@ jobs:
           test -s build/PKAdventure-debug.apk
           file build/PKAdventure-debug.apk
 
+      - name: Verify APK archive, package and signature
+        run: |
+          python3 tests/validate_apk.py build/PKAdventure-debug.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/PKAdventure-debug.apk
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/PKAdventure-debug.apk | grep -F "package: name='com.pkadventure.game'"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
