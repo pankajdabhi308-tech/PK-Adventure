@@ -311,8 +311,13 @@ func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, act
 	var button := Button.new()
 	button.text = caption
 	button.custom_minimum_size = Vector2(82, 64)
-	button.anchor_left = 1.0
-	button.anchor_right = 1.0
+	# Keep the movement pad on the left and jump on the right for phone play.
+	if action == "jump":
+		button.anchor_left = 1.0
+		button.anchor_right = 1.0
+	else:
+		button.anchor_left = 0.0
+		button.anchor_right = 0.0
 	button.anchor_top = 1.0
 	button.anchor_bottom = 1.0
 	button.offset_left = offset.x
