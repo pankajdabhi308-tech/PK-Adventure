@@ -9,9 +9,12 @@ var restart_button: Button
 var timer_label: Label
 var pause_button: Button
 var elapsed_seconds: float = 0.0
+var best_time: float = 0.0
+var best_label: Label
 var level_completed: bool = false
 
 func _ready() -> void:
+	_load_best_time()
 	_build_world()
 	_build_player()
 	_build_camera()
@@ -282,6 +285,9 @@ func _build_hud() -> void:
 	timer_label = Label.new()
 	timer_label.text = "Time: 00:00"
 	column.add_child(timer_label)
+	best_label = Label.new()
+	best_label.text = _best_time_text()
+	column.add_child(best_label)
 	message_label = Label.new()
 	message_label.text = "Reach the red flag!"
 	column.add_child(message_label)
@@ -338,10 +344,29 @@ func _on_finish_body_entered(body: Node3D) -> void:
 		message_label.text = "Collect all 5 coins first! (%d / 5)" % coin_count
 		return
 	level_completed = true
+	_save_best_time()
 	message_label.text = "LEVEL COMPLETE!  Coins: %d / 5" % coin_count
+	best_label.text = _best_time_text()
 	player.velocity = Vector3.ZERO
 	player.set_physics_process(false)
 	restart_button.visible = true
+
+func _load_best_time() -> void:
+	var save := ConfigFile.new()
+	if save.load("user://pk_adventure_progress.cfg") == OK:
+		best_time = float(save.get_value("level_one", "best_time", 0.0))
+
+func _save_best_time() -> void:
+	if best_time <= 0.0 or elapsed_seconds < best_time:
+		best_time = elapsed_seconds
+		var save := ConfigFile.new()
+		save.set_value("level_one", "best_time", best_time)
+		save.save("user://pk_adventure_progress.cfg")
+
+func _best_time_text() -> String:
+	if best_time <= 0.0:
+		return "Best: --:--"
+	return "Best: %02d:%02d" % [int(best_time) / 60, int(best_time) % 60]
 
 func _toggle_pause() -> void:
 	var should_pause := not get_tree().paused
