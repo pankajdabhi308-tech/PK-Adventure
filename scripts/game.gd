@@ -178,6 +178,75 @@ func _build_player() -> void:
 	head.position = Vector3(0, 0.95, 0)
 	head.material_override = _material(Color(1.0, 0.73, 0.48))
 	player.add_child(head)
+
+	# Friendly original cartoon face: bright eyes, pupils and a small smile.
+	for eye_x in [-0.13, 0.13]:
+		var eye := MeshInstance3D.new()
+		var eye_mesh := SphereMesh.new()
+		eye_mesh.radius = 0.075
+		eye_mesh.height = 0.15
+		eye.mesh = eye_mesh
+		eye.position = Vector3(eye_x, 1.02, -0.285)
+		eye.material_override = _material(Color(1, 1, 1), 0.25)
+		player.add_child(eye)
+		var pupil := MeshInstance3D.new()
+		var pupil_mesh := SphereMesh.new()
+		pupil_mesh.radius = 0.032
+		pupil_mesh.height = 0.064
+		pupil.mesh = pupil_mesh
+		pupil.position = Vector3(eye_x, 1.015, -0.315)
+		pupil.material_override = _material(Color(0.04, 0.08, 0.15), 0.2)
+		player.add_child(pupil)
+
+	var smile := MeshInstance3D.new()
+	var smile_mesh := SphereMesh.new()
+	smile_mesh.radius = 0.045
+	smile_mesh.height = 0.09
+	smile.mesh = smile_mesh
+	smile.scale = Vector3(1.5, 0.45, 0.45)
+	smile.position = Vector3(0, 0.83, -0.31)
+	smile.material_override = _material(Color(0.35, 0.08, 0.08))
+	player.add_child(smile)
+
+	# A small golden cap and rounded gloves/shoes give the hero a distinct silhouette.
+	var cap := MeshInstance3D.new()
+	var cap_mesh := CylinderMesh.new()
+	cap_mesh.top_radius = 0.27
+	cap_mesh.bottom_radius = 0.38
+	cap_mesh.height = 0.14
+	cap.mesh = cap_mesh
+	cap.position = Vector3(0, 1.28, 0)
+	cap.material_override = _material(Color(1.0, 0.68, 0.08), 0.45)
+	player.add_child(cap)
+
+	for side in [-1.0, 1.0]:
+		var arm := MeshInstance3D.new()
+		var arm_mesh := CapsuleMesh.new()
+		arm_mesh.radius = 0.13
+		arm_mesh.height = 0.72
+		arm.mesh = arm_mesh
+		arm.position = Vector3(side * 0.48, 0.02, 0)
+		arm.rotation_degrees.z = side * -18.0
+		arm.material_override = _material(Color(0.12, 0.42, 0.95))
+		player.add_child(arm)
+
+		var glove := MeshInstance3D.new()
+		var glove_mesh := SphereMesh.new()
+		glove_mesh.radius = 0.16
+		glove_mesh.height = 0.32
+		glove.mesh = glove_mesh
+		glove.position = Vector3(side * 0.56, -0.30, 0)
+		glove.material_override = _material(Color(1.0, 0.73, 0.48))
+		player.add_child(glove)
+
+		var shoe := MeshInstance3D.new()
+		var shoe_mesh := BoxMesh.new()
+		shoe_mesh.size = Vector3(0.38, 0.22, 0.52)
+		shoe.mesh = shoe_mesh
+		shoe.position = Vector3(side * 0.23, -0.78, -0.08)
+		shoe.material_override = _material(Color(0.95, 0.22, 0.12), 0.55)
+		player.add_child(shoe)
+
 	add_child(player)
 
 func _build_camera() -> void:
