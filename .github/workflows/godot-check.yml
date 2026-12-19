@@ -24,6 +24,9 @@ jobs:
       - name: Parse and import project
         run: godot --headless --editor --path . --quit
 
+      - name: Run game scene smoke test
+        run: godot --headless --path . --quit-after 5
+
       - name: Verify required project files
         run: |
           test -f project.godot
