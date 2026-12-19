@@ -13,7 +13,7 @@ An original offline 3D cartoon platform-adventure game for Android.
 Godot 4.x (GDScript).
 
 ## Development status
-The first playable level is under active development; additional levels, audio/polish, release signing, and device testing remain future work. The level currently includes a hero, touch controls, five collectible coins, a finish gate, and a replay action. Godot headless validation and automated gameplay-source checks run on every push. The source checks verify the main scene, player controls, five-coin collection flow, finish trigger, replay action, in-game timer, pause/resume controls, and Android export preset. A headless startup smoke test also runs in CI.
+The first playable level is under active development; additional levels, audio/polish, release signing, and device testing remain future work. The level currently includes a hero, touch controls, five collectible coins, a finish gate, and a replay action. Godot headless validation and automated gameplay-source checks run on every push. The source checks verify the main scene, player controls, five-coin collection flow, finish trigger, replay action, in-game timer, pause/resume controls, locally saved best completion time, and Android export preset. A headless startup smoke test also runs in CI.
 
 An Android debug APK workflow is configured in GitHub Actions. It must complete successfully and produce a downloadable APK artifact before the build is considered ready for device testing. A signed Play Store release build is a separate later step.
 
