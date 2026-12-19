@@ -23,3 +23,6 @@ All game characters, names, art, audio, and level designs are intended to be ori
 ## Android test build
 When the **Android APK build** GitHub Actions workflow succeeds, download the `PKAdventure-debug-apk` artifact from that run. This is a debug/testing build, not a Play Store release.
 
+
+## APK integrity checks
+The Android APK workflow validates ZIP integrity, required game/runtime files, the ARM64 Godot runtime, the Android package ID, and APK signature before uploading the artifact. CI currently uses a temporary debug signing key, so that APK is for testing only. A persistent owner-controlled signing key is required for an updatable Play Store release build.
