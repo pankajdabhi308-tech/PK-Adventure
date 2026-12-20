@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-20
 Branch: main
-Last commit: b6b3912c5de194ea68459b36a41c88c599030aff
+Last commit: 70afbd3aa1bf69581ac785a688c1d97cf7f13482
 
 ## Completed Tasks (evidence)
 
@@ -40,7 +40,6 @@ Last commit: b6b3912c5de194ea68459b36a41c88c599030aff
 
 ## Pending Tasks
 
-- [ ] Confirm merged APK permission audit output from Android run 50638998289; do not treat the parser fixture as a real APK audit.
 - [ ] Execute the new AAB export and signed bundle validation in the owner release workflow after the owner signing secrets are securely configured.
 
 - [ ] Verify AdMob banner and interstitial runtime behavior on a real Android device; source checks are not runtime proof.
@@ -73,8 +72,8 @@ Last commit: b6b3912c5de194ea68459b36a41c88c599030aff
 
 ## Current GitHub Actions Status
 
-- Newest main-branch workflows on commit b6b3912c5de194ea68459b36a41c88c599030aff: Godot run 50638998295 success; Android run 50638998289 in progress at last review.
-- Earlier intermediate workflow runs were cancelled by subsequent pushes; they are not treated as validation.
+- Latest fully validated code commit: df864349b61a32eced8d70df3f3c39eaf3532545. Godot run 50639077301 and Android APK run 50639077270 both succeeded; real merged APK permission audit and both artifacts are verified.
+- Current main commit: 70afbd3aa1bf69581ac785a688c1d97cf7f13482. New Godot run 50639394453 and Android APK run 50639394473 were queued immediately after the ledger-only documentation commit; their results are pending. The prior successful run remains valid evidence for df864349b61a32eced8d70df3f3c39eaf3532545.
 
 - Latest Godot validation: success, run 50633494184.
 - Latest Android APK build: success, run 50633494165; APK artifact 17369336577 is available until 2027-01-03.
@@ -82,8 +81,8 @@ Last commit: b6b3912c5de194ea68459b36a41c88c599030aff
 
 ## Next 5 Tasks
 
-1. Confirm the merged Android manifest permission audit in the latest successful APK workflow and review its uploaded report.
-2. Review startup/runtime logs and Godot warnings for non-gameplay defects.
-3. Research a supported UMP privacy-options route without calling APIs absent from v4.3.1.
-4. Add and validate a Play Store AAB export path alongside the existing owner-signed APK workflow.
-5. Prepare release policy/readiness checks without accessing or changing owner signing secrets.
+1. Review the next workflow runs triggered by the latest ledger-only commit and confirm no documentation-only regression.
+2. Review Android export/startup logs for non-gameplay warnings and record only actionable defects.
+3. Verify a supported UMP privacy-options implementation path without using methods absent from the pinned v4.3.1 wrapper.
+4. Run the owner-signed APK/AAB workflow after the owner securely configures the three required signing secrets; do not request secrets in chat.
+5. Prepare Play Store policy, privacy, data-safety, and target-audience declarations; keep owner-controlled declarations pending approval.
