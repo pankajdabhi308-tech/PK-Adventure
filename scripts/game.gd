@@ -79,6 +79,8 @@ func _build_world() -> void:
 	sun.light_energy = 1.25
 	add_child(sun)
 
+	var level_colors := [Color(0.30, 0.70, 0.32), Color(0.68, 0.42, 0.78), Color(0.92, 0.42, 0.24)]
+	var theme_color: Color = level_colors[clampi(current_level - 1, 0, level_colors.size() - 1)]
 	_box(self, Vector3(0, -5.0, 0), Vector3(90, 1, 90), Color(0.10, 0.42, 0.72), "Ocean Base")
 	_box(self, Vector3(0, 0.0, 0), Vector3(8, 0.6, 8), theme_color, "Starting Island")
 	_box(self, Vector3(0, 0.0, -8), Vector3(8, 0.6, 7), theme_color.lightened(0.12), "Start Meadow")
@@ -89,8 +91,6 @@ func _build_world() -> void:
 	_make_tree(Vector3(3.0, 0.3, -1.5))
 	_make_tree(Vector3(-3.0, 0.3, -8.0))
 	_make_tree(Vector3(3.0, 0.3, -8.0))
-	var level_colors := [Color(0.30, 0.70, 0.32), Color(0.68, 0.42, 0.78), Color(0.92, 0.42, 0.24)]
-	var theme_color: Color = level_colors[clampi(current_level - 1, 0, level_colors.size() - 1)]
 	var coin_positions := [
 		Vector3(0, 1.35, -1.8),
 		Vector3(-1.8, 1.35, -7.5),
