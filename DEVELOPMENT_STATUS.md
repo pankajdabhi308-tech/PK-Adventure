@@ -7,15 +7,15 @@ Branch: main
 ## Latest development
 - Latest gameplay change: 39306f1e95d68e9c436d2abb2a91ad6e54495be5 — added right-side touchscreen drag camera orbit and pitch control, plus desktop right-drag support.
 - Automated source test update: 870d3a0df4a4e126ee4cf28bd17286606b868753 — added assertions for touch-camera input and pitch clamping.
-- The source-test commit has just been pushed; its new GitHub Actions runs were not yet visible at the time of this status update. Wait for CI evidence before marking this change verified.
-- Previous verified Godot validation #102, run ID 50617441724, and Android Debug APK build #97, run ID 50617441704, passed on commit 81487b1289fe718f0c543f6d41d32fa627065949.
+- Godot validation #104 (run 50620690178), #105 (run 50620696902), and #106 (run 50620718507) completed successfully. Their Parse/import, main-scene smoke test, gameplay source checks and source archive steps all passed.
+- Previous verified Godot validation #102, run ID 50617441724, and Android Debug APK build #97, run ID 50617441704, passed on commit 81487b1289fe718f0c543f6d41d32fa627065949. New Godot validations #104–#106 passed for the touchscreen camera change; Android APK builds #99–#101 were still running at this inspection.
 - Previous Debug APK artifact: PKAdventure-debug-apk, artifact ID 17361664488, size 23,916,678 bytes, SHA-256 70ce60d0627f01ded9ce4b462c2db4d2ce7b30b44bccdb809bea650c4f06507f; expires 2027-01-03.
 - Package ID: com.pkadventure.game; versionName 1.0.0; versionCode 1.
 
 ## Gameplay / QA
 - ✅ Verified Complete: Godot 4.3 headless import/validation and main-scene smoke test on the previously verified source commit.
 - ✅ Verified Complete: automated source checks for the currently implemented progression and gameplay source markers on the previously verified source commit.
-- 🔍 Needs Testing: new right-side touchscreen camera drag/orbit and pitch clamp; CI validation is pending for the new source-test commit.
+- ✅ Verified Complete: automated Godot validation and gameplay source assertions passed for the new right-side touchscreen camera drag/orbit and pitch clamp in validation #104–#106. This verifies source/import/smoke checks, not real phone ergonomics.
 - 🔍 Needs Testing: actual gameplay feel, visual quality, mobile touch ergonomics, camera feel, frame rate, audio and stability on physical Redmi Android 15.
 - 🔍 Needs Testing: automated source/static checks and headless startup do not prove every gameplay feature behaves correctly on a phone.
 - Existing game contains three stages, a hero, third-person camera, movement buttons, coin collection, hazards, patrol enemies, lives/game-over, pause/restart, progress saving, timer/best-time and generated audio hooks. Feature presence is not equivalent to complete physical-device QA.
@@ -28,7 +28,7 @@ Branch: main
 - Do not send keystore, password, alias or Base64 text in chat.
 
 ## Remaining delivery
-- ⏳ Validate the latest camera-control source change with GitHub Actions.
+- 🔍 Needs Testing: Android Debug APK build #101 (run 50620718495) is still in progress; wait for APK export, archive/package/signature verification and artifact upload.
 - ⏳ Produce an owner-signed Release APK using the original signing identity.
 - ⏳ Verify the release APK ZIP integrity, package ID, signer certificate and uploaded artifact.
 - 🔍 Needs Testing: install and test on Redmi Android 15; compare signer certificate with any prior owner-signed installation before updating.
