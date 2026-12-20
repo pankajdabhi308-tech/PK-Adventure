@@ -1,0 +1,96 @@
+name: Android signed release APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-34 build-tools;34.0.0
+
+      - name: Install Godot 4.3
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+          sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+
+      - name: Install Godot Android export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          unzip -q Godot_v4.3-stable_export_templates.tpz -d /tmp/godot-templates
+          cp -R /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+
+      - name: Configure owner release signing
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.PK_ADVENTURE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.PK_ADVENTURE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.PK_ADVENTURE_KEY_ALIAS }}
+        run: |
+          test -n "$RELEASE_KEYSTORE_BASE64" || (echo "Missing repository secret: PK_ADVENTURE_KEYSTORE_BASE64" && exit 1)
+          test -n "$RELEASE_KEYSTORE_PASSWORD" || (echo "Missing repository secret: PK_ADVENTURE_KEYSTORE_PASSWORD" && exit 1)
+          test -n "$RELEASE_KEY_ALIAS" || (echo "Missing repository secret: PK_ADVENTURE_KEY_ALIAS" && exit 1)
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pk-adventure-release.keystore"
+          test -s "$RUNNER_TEMP/pk-adventure-release.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/pk-adventure-release.keystore" -storepass "$RELEASE_KEYSTORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS"
+
+      - name: Configure Android export paths
+        run: |
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/pk-adventure-debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=PK Adventure,C=IN"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "/usr/local/lib/android/sdk"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$RUNNER_TEMP/pk-adventure-debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Import and validate project
+        run: |
+          godot --headless --editor --path . --quit
+          godot --headless --path . --quit-after 5
+          python3 tests/validate_game.py
+
+      - name: Export signed release APK
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/pk-adventure-release.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.PK_ADVENTURE_KEY_ALIAS }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.PK_ADVENTURE_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p build
+          godot --headless --verbose --path . --export-release "Android" build/PKAdventure-release.apk
+          test -s build/PKAdventure-release.apk
+
+      - name: Verify signed release APK
+        run: |
+          python3 tests/validate_apk.py build/PKAdventure-release.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/PKAdventure-release.apk
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/PKAdventure-release.apk | grep -F "package: name='com.pkadventure.game'"
+
+      - name: Upload signed release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PKAdventure-signed-release-apk
+          path: build/PKAdventure-release.apk
+          if-no-files-found: error
+          retention-days: 30
