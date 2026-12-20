@@ -376,3 +376,45 @@ Last commit: a3ff3976011801445b2e06cd48cdb2dfab1953f8
 - [ ] Existing owner release signing remains blocked by malformed Base64 keystore secret, previously confirmed; preserve current signing identity.
 - Gameplay freeze preserved.
 - Main commit before correction: `3286b4a33fffc923d921a67ab858d736ab288b27`.
+
+
+## Latest verified checkpoint — 2026-12-20 (secret-audit CI and debug APK)
+
+- [x] Corrected the >2 MB secret-audit test fixture by placing a non-word delimiter before the runtime-constructed token pattern; scanner rules were not weakened. Commit: `3ca9cc4b4aaf6765945324cf628861bffe20ccd3`.
+- [x] Godot validation run `50644528047` succeeded on this exact commit; all 14 steps passed, including project import, scene smoke test, actual startup-log audit, seven secret-audit tests and source archive upload. Source artifact: `17373428229`.
+- [x] Android debug APK run `50644527963` succeeded on the same commit; all 24 steps passed, including Android Gradle template setup, SDK 36 configuration, APK export, archive/package/signature checks, merged-manifest permission audit and uploads.
+- [x] Latest debug APK artifact: `PKAdventure-debug-apk`, ID `17373571815`, artifact archive size 57,884,478 bytes, SHA-256 `290eb2fc36ac5fe4b620b5763501e44243055c5fd7265dc605931f61f5dd730d`, expires 2027-01-03. CI debug-signed only; not a release APK.
+- [x] Permission audit artifact `17373357618` uploaded for the exact same commit. This confirms the validator ran; review of the report contents is still separate from runtime privacy/data-safety validation.
+- [ ] Owner release run `50644528053` failed at `Configure owner release signing`: existing `PK_ADVENTURE_KEYSTORE_BASE64` is invalid Base64 (`base64: error: invalid input`). All release export steps were skipped; no signed release APK/AAB exists.
+- No gameplay code, scenes, movement, controls, levels, rewards, enemies, progression, UI or balance were changed.
+
+## Remaining-work register (owner's 17-item plan)
+
+The CI fixture correction and exact-commit Godot/debug APK validation above complete one previously open technical item. It is now recorded only under Completed Tasks and is not repeated in this open list. The 16 items below remain open:
+
+1. [ ] Investigate a Godot 4.3-compatible, officially supported UMP privacy-options integration; do not invent methods or upgrade the pinned plugin blindly.
+2. [ ] Implement a supported privacy-options / consent-withdrawal route if the compatibility investigation confirms a safe path.
+3. [ ] Add automated tests for consent state, fail-closed behavior and privacy-options availability.
+4. [ ] Verify Google Ads / Android AdServices data behavior and document accurate Play Console data-safety disclosures.
+5. [ ] Verify banner and interstitial display, lifecycle and placement on a physical Android device.
+6. [ ] Verify rewarded-ad completion callbacks and reward-grant guarding on a physical device.
+7. [ ] Verify consent gating, denial, withdrawal and offline/error edge cases on device.
+8. [ ] Verify ad lifecycle across app pause/resume, navigation and repeated scene entry; keep production ads disabled pending owner approval.
+9. [ ] Investigate headless dummy-renderer / ObjectDB warnings and determine whether they have any device-runtime significance, without changing gameplay scenes.
+10. [ ] Add or run non-gameplay Android startup, memory and performance diagnostics with measured evidence; do not claim device performance before measurement.
+11. [ ] Owner installs and tests the current debug APK on Redmi Android 15; record actual launch, screen, touch and runtime results. Gameplay remains frozen until this test.
+12. [ ] Owner securely corrects the existing keystore Base64 GitHub Actions secret while preserving the same signing identity; never share the secret or password in chat.
+13. [ ] Run and verify the owner-signed release APK workflow after the signing secret is corrected.
+14. [ ] Run and verify owner-signed Play Store AAB export, bundle structure, package metadata and signature.
+15. [ ] Complete Play Store listing, privacy policy, Ads declaration, Data safety, target-audience and content-rating declarations using verified app behavior.
+16. [ ] After technical gates and owner gameplay approval, perform final release QA and deliver the correctly signed final APK/AAB; no Play submission or rollout without explicit owner approval.
+
+## Current exact checkpoint
+
+- Main branch commit: `3ca9cc4b4aaf6765945324cf628861bffe20ccd3`.
+- Godot validation: `50644528047` success.
+- Android debug APK: `50644527963` success; artifact `17373571815`.
+- Owner release: `50644528053` failed before export due to invalid existing keystore Base64 secret.
+- Completed in this checkpoint: one previously open CI-validation item.
+- Open items in the owner 17-item plan after that completion: 16.
+- Owner Redmi gameplay test remains a mandatory later gate; all gameplay changes remain frozen.
