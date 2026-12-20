@@ -94,3 +94,13 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - Previous camera-relative movement evidence remains: validation #120 and Android Debug APK build #115 passed on test commit `962e88f3b5db6763c091f4e075f5e7c0a9f441e4`; see prior section for artifact IDs and sizes.
 - 🔍 Needs Testing: visual/physical confirmation that turning the hero while the camera is parented to the hero feels stable is still required on Redmi Android 15. Source assertions do not prove in-device camera feel.
 - ⏳ Pending: owner-signed Release APK remains blocked by the existing malformed Base64 content in private secret `PK_ADVENTURE_KEYSTORE_BASE64`; preserve the original signing key and identity.
+
+## Android lifecycle recovery — 2026-12-20
+
+- Gameplay commit: `f5516f4ac200983c9f518b0ad215b17747620fa6` — on Android application focus loss, release all virtual movement/jump actions and pause active gameplay. The pause control remains available to resume explicitly after returning, preventing stuck movement or gameplay continuing invisibly in the background.
+- Source-test commit: `5cfd2062baeefb7a6bd71eea453c3b2ada87d825` — added static assertions for focus-loss notification handling, virtual action release and safe pause state.
+- 🔍 Needs Testing: Godot validation #125 (run `50627369831`) and Android Debug APK build #120 (run `50627369888`) are queued/running for gameplay commit `f5516f4ac200983c9f518b0ad215b17747620fa6`.
+- 🔍 Needs Testing: Godot validation #126 (run `50627374561`) is queued for source-test commit `5cfd2062baeefb7a6bd71eea453c3b2ada87d825`. Verify the actual run result before treating the new assertions as passed.
+- Previous hero-facing checks are now confirmed: Godot validation #123 (run `50627178381`) and Android Debug APK build #118 (run `50627178422`) both completed successfully on commit `715e275dc664b2bacf959832791dfc3796637358`. This remains automated CI evidence, not physical camera/gameplay QA.
+- 🔍 Needs Testing: focus loss, resume, multi-touch and stuck-input behavior still require physical Redmi Android 15 testing.
+- ⏳ Pending: original owner-signed Release APK remains blocked by the previously recorded malformed Base64 content in private secret `PK_ADVENTURE_KEYSTORE_BASE64`; preserve the original signing identity and do not replace or bypass it.
