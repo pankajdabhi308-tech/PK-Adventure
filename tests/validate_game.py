@@ -9,6 +9,7 @@ required = [
     "scripts/game.gd",
     "scripts/player.gd",
     "scripts/audio_manager.gd",
+    "scripts/ads_manager.gd",
     "export_presets.cfg",
 ]
 for relative in required:
@@ -87,9 +88,18 @@ assert "coin_count < 5" in game
 for action in ("move_left", "move_right", "move_forward", "move_back", "jump"):
     assert f'"{action}"' in player, f"Missing player control: {action}"
 assert 'name="Android"' in presets
+assert 'gradle_build/use_gradle_build=true' in presets
+assert 'version/min_sdk=24' in presets
+assert 'version/target_sdk=36' in presets
+assert 'AdsManager="*res://scripts/ads_manager.gd"' in project
+assert 'res://addons/admob/plugin.cfg' in project
 assert 'package/unique_name="com.pkadventure.game"' in presets
 assert "architectures/arm64-v8a=true" in presets
 assert "architectures/armeabi-v7a=true" in presets, "Android export should include 32-bit ARM devices where Godot 4.3 supports them"
+assert "func _on_reward_ad_pressed()" in game
+assert "func _on_reward_earned(points: int)" in game
+assert "reward_ad_button.text = \"WATCH AD FOR +50 BONUS POINTS\"" in game
+assert "AdsManager.reward_earned.connect(_on_reward_earned)" in game
 assert "func _animate_hero(" in player and "ArmLeft" in game and "ShoeRight" in game
 
 assert "func _make_patrol_enemy(" in game
