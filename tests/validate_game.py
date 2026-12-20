@@ -72,6 +72,10 @@ assert "Keep the movement pad on the left and jump on the right" in game
 assert "button.anchor_left = 0.0" in game and "button.anchor_left = 1.0" in game
 assert '_add_touch_button(layer, "▼", Vector2(87, -79), "move_back")' in game, "Bottom movement button must stay inside the screen"
 assert "camera.rotation_degrees = Vector3(25, 0, 0)" in game, "Third-person camera must tilt down toward the play area"
+assert "func _notification(what: int)" in game, "Android app focus loss must be handled"
+assert "NOTIFICATION_APPLICATION_FOCUS_OUT" in game, "App backgrounding notification is required"
+assert "Input.action_release(action)" in game, "Virtual controls must be released when app loses focus"
+assert 'pause_button.text = "Resume"' in game, "Backgrounding during gameplay must leave the game paused for safe resume"
 assert "func _unhandled_input(event: InputEvent)" in game, "Touch camera input handler is required"
 assert "event is InputEventScreenDrag" in game and "follow_camera.rotation_degrees.y" in game, "Right-side touchscreen drag must orbit the camera"
 assert "clampf(follow_camera.rotation_degrees.x" in game, "Touch camera pitch must be clamped"
