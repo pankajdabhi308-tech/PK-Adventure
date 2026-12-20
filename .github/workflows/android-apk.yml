@@ -59,6 +59,12 @@ jobs:
           godot --headless --path . --quit-after 5 2>&1 | tee /tmp/godot-smoke.log
           if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-smoke.log; then cat /tmp/godot-smoke.log; exit 1; fi
 
+      - name: Run AdMob and Android configuration source checks
+        run: |
+          python3 tests/validate_android_config.py
+          python3 tests/validate_ads.py
+          python3 tests/validate_admob_api.py
+
       - name: Create CI-only debug signing key
         run: |
           keytool -genkeypair -v -keystore "$RUNNER_TEMP/pk-adventure-debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=PK Adventure,C=IN"
