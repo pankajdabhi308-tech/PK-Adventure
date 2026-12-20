@@ -15,7 +15,7 @@ assert "listener.on_user_earned_reward" in ads
 assert "reward_earned.emit(REWARD_POINTS)" in ads
 assert "_reward_claimed_this_show" in ads
 assert "RewardedAdLoader.new().load(TEST_REWARDED_AD_UNIT_ID" in ads
-assert "func show_privacy_options()" in ads
+assert "UserMessagingPlatform.load_consent_form(" in ads
 assert "func _on_reward_earned(points: int)" in game
 assert "total_score += points" in game and "_save_progress()" in game
 assert "MobileAds.initialize()" in ads
