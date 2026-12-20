@@ -65,6 +65,16 @@ jobs:
           python3 tests/validate_ads.py
           python3 tests/validate_admob_api.py
 
+      - name: Audit actual Godot startup logs
+        if: always()
+        run: |
+          if [ -f /tmp/godot-import.log ] && [ -f /tmp/godot-smoke.log ]; then
+            python3 tests/validate_godot_startup_log.py /tmp/godot-import.log /tmp/godot-smoke.log
+          else
+            echo 'Godot startup logs were not both generated; audit cannot run.'
+            exit 1
+          fi
+
       - name: Run Godot startup log audit unit tests
         run: python3 -m unittest discover -s tests -p 'test_startup_log_audit.py' -v
 
