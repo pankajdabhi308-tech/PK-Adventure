@@ -193,3 +193,15 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 
 - Bootstrap Gradle template export passed using Godot 4.3 and AdMob dependencies. The SDK patch step initially failed because Godot 4.3 copies the contents of the Android `app` template directly into `android/build/`; the correct config path is `android/build/config.gradle`, not `android/build/app/config.gradle`.
 - The CI patcher path is corrected. Next run must verify compileSdk 36, targetSdk 36, buildTools 36.0.0, final APK manifest, both ARM ABIs, signature and artifact before this API-level milestone can be marked verified.
+
+
+## Verified AdMob-enabled Android CI — 2026-12-20
+
+- Latest verified code commit: `e1013d76d55680e31ef3c2410d2fabb5bf07e47a`.
+- ✅ Godot project validation run `50629235501`: plugin and Android binary installer passed SHA-256 verification; Godot 4.3 editor import, main-scene smoke test, gameplay source checks and AdMob/UMP source checks all passed.
+- ✅ Android Debug APK run `50629235463`: pinned plugin installation, Godot 4.3 Gradle template bootstrap, SDK 36 Gradle configuration, APK export, APK archive validation, package ID and APK signature verification all passed.
+- ✅ The APK validator explicitly found both `lib/arm64-v8a/libgodot_android.so` and `lib/armeabi-v7a/libgodot_android.so`. Android manifest checks passed for package `com.pkadventure.game`, minSdk 24 and targetSdk 36. CI also installed the pinned AdMob Android AAR dependencies.
+- Debug artifact: `PKAdventure-debug-apk`, artifact ID `17367586665`, size 57,882,273 bytes (artifact archive), SHA-256 digest `be9e447208581ce59d864d21674761b5ed2d5339e147868b72b93565f6722245`, expires 2027-01-03. This is CI debug-signed, not owner-signed release output.
+- The above is CI evidence, not physical-device proof. Rewarded-ad playback, UMP form display and earned callback still need a real Android device and an AdMob test setup.
+- UMP privacy-options requirement/status and the dedicated `showPrivacyOptionsForm` API are not exposed by the pinned wrapper. The misleading privacy-options button was removed; do not claim privacy-options compliance complete. A native bridge or upgraded verified wrapper is still required before production ads.
+- ⏳ Still pending: banner and interstitial formats; UMP privacy-options native bridge; real-device ad QA; owner AdMob App ID and production ad units; valid original release keystore secret; owner-signed APK/AAB; privacy policy, store listing and Play Console owner actions.
