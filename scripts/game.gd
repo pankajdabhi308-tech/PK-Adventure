@@ -582,36 +582,66 @@ func _on_finish_body_entered(body: Node3D) -> void:
 	else:
 		message_label.text += "\nYou completed PK Adventure!"
 
-func _load_progress() -> void:
+const SAVE_PATH: String = "user://pk_adventure_progress.cfg"
+
+func _load_save_file() -> ConfigFile:
 	var save := ConfigFile.new()
-	if save.load("user://pk_adventure_progress.cfg") == OK:
-		unlocked_level = clampi(int(save.get_value("progress", "unlocked_level", 1)), 1, 3)
-		total_score = maxi(int(save.get_value("progress", "total_score", 0)), 0)
+	var load_error := save.load(SAVE_PATH)
+	if load_error == OK:
+		return save
+	if not FileAccess.file_exists(SAVE_PATH):
+		return save
+	# Preserve damaged data for diagnosis instead of silently overwriting it.
+	var backup_path := SAVE_PATH + ".corrupt-" + str(Time.get_unix_time_from_system())
+	var rename_error := DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(SAVE_PATH),
+		ProjectSettings.globalize_path(backup_path)
+	)
+	if rename_error != OK:
+		push_error("PK Adventure: could not quarantine corrupted save file (error %d)." % rename_error)
+		return null
+	push_warning("PK Adventure: corrupted progress was preserved at %s; starting fresh." % backup_path)
+	return ConfigFile.new()
+
+func _save_config(save: ConfigFile) -> void:
+	var save_error := save.save(SAVE_PATH)
+	if save_error != OK:
+		push_error("PK Adventure: failed to save progress (error %d)." % save_error)
+
+func _load_progress() -> void:
+	var save := _load_save_file()
+	if save == null:
+		return
+	unlocked_level = clampi(int(save.get_value("progress", "unlocked_level", 1)), 1, 3)
+	total_score = maxi(int(save.get_value("progress", "total_score", 0)), 0)
 	current_level = clampi(int(save.get_value("progress", "selected_level", 1)), 1, unlocked_level)
 
 func _load_best_time() -> void:
-	var save := ConfigFile.new()
-	if save.load("user://pk_adventure_progress.cfg") == OK:
-		best_time = float(save.get_value("level_%d" % current_level, "best_time", 0.0))
+	var save := _load_save_file()
+	if save == null:
+		return
+	best_time = maxf(0.0, float(save.get_value("level_%d" % current_level, "best_time", 0.0)))
 
 func _save_best_time() -> void:
 	if best_time <= 0.0 or elapsed_seconds < best_time:
 		best_time = elapsed_seconds
-		var save := ConfigFile.new()
-		save.load("user://pk_adventure_progress.cfg")
+		var save := _load_save_file()
+		if save == null:
+			return
 		save.set_value("level_%d" % current_level, "best_time", best_time)
 		save.set_value("progress", "unlocked_level", unlocked_level)
 		save.set_value("progress", "selected_level", current_level)
 		save.set_value("progress", "total_score", total_score)
-		save.save("user://pk_adventure_progress.cfg")
+		_save_config(save)
 
 func _save_progress() -> void:
-	var save := ConfigFile.new()
-	save.load("user://pk_adventure_progress.cfg")
+	var save := _load_save_file()
+	if save == null:
+		return
 	save.set_value("progress", "unlocked_level", unlocked_level)
 	save.set_value("progress", "selected_level", current_level)
 	save.set_value("progress", "total_score", total_score)
-	save.save("user://pk_adventure_progress.cfg")
+	_save_config(save)
 
 func _best_time_text() -> String:
 	if best_time <= 0.0:
