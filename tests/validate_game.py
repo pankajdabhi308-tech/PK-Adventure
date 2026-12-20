@@ -52,6 +52,10 @@ assert "audio_manager.play_coin()" in game
 assert "audio_manager.play_jump()" in game
 assert "signal jump_started" in player and "jump_started.emit()" in player
 assert "func _save_progress()" in game and '"total_score"' in game
+assert 'const SAVE_PATH: String = "user://pk_adventure_progress.cfg"' in game
+assert "func _load_save_file() -> ConfigFile:" in game and "DirAccess.rename_absolute(" in game
+assert "corrupt-" in game and "could not quarantine corrupted save file" in game
+assert "func _save_config(save: ConfigFile)" in game and "failed to save progress" in game
 assert 'score_label.text = "Score: %d" % total_score' in game
 assert "func play_jump()" in (ROOT / "scripts/audio_manager.gd").read_text(encoding="utf-8")
 assert "func play_hazard()" in (ROOT / "scripts/audio_manager.gd").read_text(encoding="utf-8")
