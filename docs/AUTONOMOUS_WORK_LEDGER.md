@@ -227,3 +227,33 @@ Last commit: a3ff3976011801445b2e06cd48cdb2dfab1953f8
 3. Continue non-gameplay startup diagnostics review; classify dummy-renderer/ObjectDB messages without changing scenes or gameplay.
 4. Continue source-only AdMob/UMP lifecycle and privacy-compliance review; physical-device verification remains pending.
 5. Resume owner-signed APK/AAB workflow only after the owner securely corrects the existing keystore Base64 secret; never create or substitute a signing key.
+
+
+## Verified progress — 2026-12-20 (Android permissions QA and documentation)
+
+- [x] Corrected the README AdMob status: banner/interstitial lifecycle code is already present and source-checked; only physical-device runtime/placement/lifecycle verification remains. Clarified that the selected pinned wrapper does not expose the inspected UMP privacy-options-form API and that a compliant privacy-options/withdrawal route remains a release blocker where required. Commit: `649b23bdd59ed1dd59ece6d327542fb7fb6fc509`.
+- [x] Refactored `tests/validate_apk_permissions.py` to expose a reusable `validate_permission_report()` policy function while preserving CLI behavior. The policy still requires INTERNET and rejects duplicate or unexpected sensitive permissions. Commits: `4c7ac264632941136ba3a05357d102697aa38059`, `ddf3fa644e1ad444534c7fe766bdb0306cfac5e8`, final parser expression correction `a071c2323d4ec5e8aaaa724c14686469091acec6`.
+- [x] Added six unit tests for accepted baseline permissions, SDK-scoped permission syntax, missing/empty reports, missing INTERNET, duplicates, and sensitive permissions. Test file: `tests/test_android_permission_policy.py`; commit `f0c10086e9ee07afd674d67bd7435c90f4cc3e2f`.
+- [x] Wired the permission-policy unit tests into Godot validation, Android debug APK, and signed-release GitHub Actions workflows. Workflow commits: `92851d7e21dca6e59b20acf9b1b4e3f5af3a6d2c`, `3e62b134132ed7c6378479fa2825cf69269dc914`, `968ce71a15e518eb69f90de74c93df96edb14b2b`.
+- [ ] Final CI validation after the parser correction is pending; the parser correction is latest code commit `a071c2323d4ec5e8aaaa724c14686469091acec6`. Newer workflow runs are expected from this commit; do not mark the unit tests passed until their logs show all six tests pass.
+- [x] Confirmed Godot validation run `50642649603` succeeded on commit `e04b214d7c106bc08ddffc7e2aa52e2fb1fe3aa9`; its Play Store checklist validator reported all 11 required gates present. This is not validation of the later permission-policy test changes.
+- [x] Confirmed owner-signed release run `50642649684` failed at the signing preflight: existing `PK_ADVENTURE_KEYSTORE_BASE64` still returns `base64: error: invalid input`. No signing key was generated/replaced and no secret values were disclosed.
+- [ ] Android debug APK run `50642649630` was cancelled after later commits superseded it; it did not produce a verified artifact for the latest code.
+- No gameplay files, scenes, controls, rewards, levels, or balance were edited.
+
+## Current status
+
+- Latest main commit at ledger update: `a071c2323d4ec5e8aaaa724c14686469091acec6` (permission parser expression correction).
+- Last successful Godot validation: `50642649603` on `e04b214d7c106bc08ddffc7e2aa52e2fb1fe3aa9`; later than prior validator fix but before the new permission unit-test integration.
+- Latest Android debug artifact for the new commits: not yet verified.
+- Release APK/AAB: blocked by malformed existing Base64 keystore secret.
+- AdMob/UMP source API checks exist; runtime checks and privacy-options compliance remain pending.
+- Gameplay remains frozen until owner Redmi testing and approval.
+
+## Next 5 Tasks
+
+1. Inspect Godot, Android debug and release Actions triggered by `a071c2323d4ec5e8aaaa724c14686469091acec6`; confirm the six permission unit tests pass.
+2. If Android debug succeeds, inspect its exact-commit APK artifact and merged-permission audit output.
+3. Resolve the UMP privacy-options/consent withdrawal requirement using only a documented supported API or a compatible approved wrapper approach; do not invent SDK methods.
+4. Continue non-gameplay startup diagnostics and Android memory/performance preparation; no gameplay edits.
+5. Resume owner-signed APK/AAB only after the owner securely corrects the existing keystore Base64 secret, retaining the same signing identity.
