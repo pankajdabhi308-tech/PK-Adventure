@@ -36,4 +36,15 @@ for pattern in forbidden_claims:
         f"Checklist must not make an affirmative approval/readiness declaration: {pattern}"
     )
 
+# Regression guards: a warning that says "not ready" is allowed, while a
+# standalone affirmative readiness declaration must be rejected.
+assert not any(
+    re.search(pattern, "Status: preparation only — not a declaration that the app is ready to publish.", re.IGNORECASE | re.MULTILINE)
+    for pattern in forbidden_claims
+), "Validator incorrectly rejected an explicit not-ready disclaimer"
+assert any(
+    re.search(pattern, "Status: ready to publish", re.IGNORECASE | re.MULTILINE)
+    for pattern in forbidden_claims
+), "Validator failed to reject an affirmative readiness declaration"
+
 print(f"Play Store release checklist validation passed ({len(required)} required gates).")
