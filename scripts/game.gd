@@ -28,7 +28,6 @@ var start_menu: PanelContainer
 var game_started: bool = false
 var damage_cooldown: float = 0.0
 var reward_ad_button: Button
-var privacy_options_button: Button
 var ads_status_label: Label
 
 func _ready() -> void:
@@ -514,8 +513,8 @@ func _build_start_menu(layer: CanvasLayer) -> void:
 	start_menu.anchor_bottom = 0.5
 	start_menu.offset_left = -190
 	start_menu.offset_right = 190
-	start_menu.offset_top = -190
-	start_menu.offset_bottom = 190
+	start_menu.offset_top = -155
+	start_menu.offset_bottom = 155
 	layer.add_child(start_menu)
 	var menu_column := VBoxContainer.new()
 	menu_column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -546,22 +545,11 @@ func _build_start_menu(layer: CanvasLayer) -> void:
 	ads_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ads_status_label.visible = OS.get_name() == "Android"
 	menu_column.add_child(ads_status_label)
-	privacy_options_button = Button.new()
-	privacy_options_button.text = "Privacy options"
-	privacy_options_button.disabled = true
-	privacy_options_button.visible = OS.get_name() == "Android"
-	privacy_options_button.pressed.connect(_on_privacy_options_pressed)
-	menu_column.add_child(privacy_options_button)
 	AdsManager.rewarded_ad_loaded.connect(_on_rewarded_ad_loaded)
 	AdsManager.rewarded_ad_failed.connect(_on_rewarded_ad_failed)
 	AdsManager.reward_earned.connect(_on_reward_earned)
-	AdsManager.consent_ready.connect(_on_ads_consent_ready)
 	if AdsManager.is_rewarded_ad_ready():
 		_on_rewarded_ad_loaded()
-
-func _on_ads_consent_ready() -> void:
-	if is_instance_valid(privacy_options_button):
-		privacy_options_button.disabled = not AdsManager.can_show_privacy_options()
 
 func _on_rewarded_ad_loaded() -> void:
 	if is_instance_valid(reward_ad_button):
@@ -589,9 +577,6 @@ func _on_reward_earned(points: int) -> void:
 	_save_progress()
 	if is_instance_valid(ads_status_label):
 		ads_status_label.text = "+%d bonus points added!" % points
-
-func _on_privacy_options_pressed() -> void:
-	AdsManager.show_privacy_options()
 
 func _start_game() -> void:
 	game_started = true
