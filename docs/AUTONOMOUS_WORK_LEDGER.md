@@ -422,7 +422,7 @@ The CI fixture correction and exact-commit Godot/debug APK validation above comp
 
 ## Authoritative task tracker — VERSION 1.1 — 2026-12-20
 
-This section supersedes earlier "17-item plan" and "16 items remain" snapshots above. Task accounting follows the owner's 17-task master command. One task is now fully satisfied by already committed source-audit documentation and CI evidence; it is removed from the open list. Historical entries above are retained as audit history, not current status.
+This section supersedes earlier "17-item plan" and "16 items remain" snapshots above. Task accounting follows the owner's 17-task master command. Two tasks are now fully satisfied by committed source-audit documentation and native implementation plus CI evidence; they are removed from the open list. Historical entries above are retained as audit history, not current status.
 
 ### Completed tasks in VERSION 1.1
 
@@ -437,16 +437,15 @@ This section supersedes earlier "17-item plan" and "16 items remain" snapshots a
 ### Current authoritative totals
 
 - Initial completed tasks: 18
-- Newly completed in VERSION 1.1: 1
-- Total completed: 19
+- Newly completed in VERSION 1.1: 2
+- Total completed: 20
 - Initial remaining tasks: 17
-- Remaining tasks now: 16
+- Remaining tasks now: 15
 - Owner gameplay testing remains a separate required gate and is not counted as completed.
 
-### Remaining tasks — VERSION 1.1 (16)
+### Remaining tasks — VERSION 1.1 (15)
 
-1. [ ] TASK 02 — Privacy Options Implementation: implement a supported Godot 4.3-compatible privacy-options/consent-withdrawal route only after API feasibility review; add any required native bridge, Android compatibility checks and CI tests. Do not invent wrapper methods.
-2. [ ] TASK 03 — Consent Automated Tests: test accepted, denied, unknown, offline, privacy-options availability and fail-closed behavior; run in CI.
+1. [ ] TASK 03 — Consent Automated Tests: test accepted, denied, unknown, offline, privacy-options availability and fail-closed behavior; run in CI.
 2. [ ] TASK 04 — Google Ads Data Safety Audit: inspect pinned Google Mobile Ads SDK behavior, advertising identifier and AdServices use; document verified data behavior for Play Console disclosures.
 3. [ ] TASK 05 — Banner and Interstitial Runtime Verification: verify load/display, lifecycle, placement, duplicate prevention and navigation behavior on a physical Android device; prepare reproducible Redmi test steps.
 4. [ ] TASK 06 — Rewarded Ads Verification: verify load, earned-reward callback, exactly-once reward guarding and no reward on failure; add automated tests and device test plan.
