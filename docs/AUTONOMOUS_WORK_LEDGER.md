@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-20
 Branch: main
-Last commit: 3be93af2f431a7dca0d995b784d6a8948b95b6fa
+Last commit: a3ff3976011801445b2e06cd48cdb2dfab1953f8
 
 ## Completed Tasks (evidence)
 
@@ -124,3 +124,29 @@ Last commit: 3be93af2f431a7dca0d995b784d6a8948b95b6fa
 3. Confirm Android Gradle template installation and debug APK export now proceed with the AdMob plugin restored.
 4. Validate the resulting APK archive, package, signature, merged permissions and uploaded artifacts.
 5. Continue owner-signed AAB preparation only after required owner signing secrets are configured; keep gameplay frozen pending Redmi testing.
+
+
+## Verified progress — 2026-12-20 (latest CI and release preflight)
+
+- [x] Post-isolation Godot validation run `50640237829` completed successfully on main commit `7e1e75a71fa96ee41e90a9a9444d27912f95d5b5`; all 12 job steps succeeded, including actual startup-log audit and four startup-audit unit tests. Source archive artifact `pk-adventure-source` (ID `17371528578`) uploaded.
+- [x] Post-isolation Android build run `50640237888` completed successfully on the same commit; all 21 job steps succeeded, including Android Gradle template install, SDK 36 configuration, debug APK export, APK archive/package/signature validation, merged permission audit and both uploads.
+- [x] Latest CI debug APK artifact confirmed available: `PKAdventure-debug-apk`, artifact ID `17372310619`, artifact ZIP size 57,884,578 bytes, SHA-256 `adc710130ee6c2a9135bb1b8b0dcaf9652edc474ceffe8026a5148a5d39ffcda`, expires 2027-01-03 14:57:15 UTC. It is CI-debug signed, not a Play Store release.
+- [x] Downloaded and inspected latest merged-manifest permission report artifact `17371498868`. Permissions are limited to INTERNET, ACCESS_NETWORK_STATE, AD_ID / Google Ads identifier, Android AdServices attribution/topics, WAKE_LOCK, FOREGROUND_SERVICE and the app's dynamic receiver permission. No camera, microphone, contacts, call-log, phone, location, SMS or broad-storage permission was present. CI permission validator passed.
+- [x] Updated `.github/workflows/android-release.yml` to use the same temporary AdMob editor-plugin import isolation as the debug workflows, preserve the enabled plugin setting for export, run the strict scene smoke-test pipeline, and enforce the actual startup-log audit plus its unit tests before release export. Commit: `a3ff3976011801445b2e06cd48cdb2dfab1953f8`. This release workflow change still requires a subsequent workflow run for CI validation.
+
+## Current status after latest changes
+
+- Main branch latest commit: `a3ff3976011801445b2e06cd48cdb2dfab1953f8`.
+- Godot validation run `50640237829`: success on parent commit `7e1e75a71fa96ee41e90a9a9444d27912f95d5b5`.
+- Android APK run `50640237888`: success on parent commit `7e1e75a71fa96ee41e90a9a9444d27912f95d5b5`; debug APK artifact available and validated.
+- Release workflow startup-audit change: committed, not yet run on the new commit.
+- Owner-signed release APK/AAB remains blocked until owner configures the existing signing secrets securely: `PK_ADVENTURE_KEYSTORE_BASE64`, `PK_ADVENTURE_KEYSTORE_PASSWORD`, `PK_ADVENTURE_KEY_ALIAS`.
+- The upstream AdMob editor-plugin path is bypassed only during headless editor import; do not claim the native plugin crash is fixed in Android runtime. Device runtime checks remain pending.
+
+## Next 5 Tasks
+
+1. Confirm Godot and Android workflows triggered by commit `a3ff3976011801445b2e06cd48cdb2dfab1953f8` and inspect all results.
+2. Run/validate the updated signed-release workflow preflight after owner signing secrets are configured; do not expose secret values.
+3. Investigate dummy-renderer diagnostics separately from native crash audit; avoid gameplay scene changes.
+4. Verify AdMob/UMP consent and ad callbacks on Redmi only after owner testing begins; keep production IDs disabled.
+5. Prepare Play Store policy/listing checklist and signed AAB validation, with release signing still owner-controlled.
