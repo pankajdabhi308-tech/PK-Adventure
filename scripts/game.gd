@@ -21,6 +21,8 @@ var next_level_button: Button
 var life_label: Label
 var lives_remaining: int = 3
 var level_select: OptionButton
+var start_menu: PanelContainer
+var game_started: bool = false
 
 func _ready() -> void:
 	_load_progress()
@@ -30,9 +32,10 @@ func _ready() -> void:
 	_build_camera()
 	_build_hud()
 	_build_audio()
+	player.set_physics_process(false)
 
 func _process(delta: float) -> void:
-	if not level_completed and not get_tree().paused:
+	if game_started and not level_completed and not get_tree().paused:
 		elapsed_seconds += delta
 		if is_instance_valid(timer_label):
 			timer_label.text = "Time: %02d:%02d" % [int(elapsed_seconds) / 60, int(elapsed_seconds) % 60]
@@ -372,6 +375,7 @@ func _build_hud() -> void:
 	column.add_child(next_level_button)
 	pause_button = Button.new()
 	pause_button.text = "Pause"
+	pause_button.visible = false
 	pause_button.pressed.connect(_toggle_pause)
 	pause_button.process_mode = Node.PROCESS_MODE_ALWAYS
 	column.add_child(pause_button)
@@ -380,6 +384,43 @@ func _build_hud() -> void:
 	_add_touch_button(layer, "▲", Vector2(87, -235), "move_forward")
 	_add_touch_button(layer, "▼", Vector2(87, -79), "move_back")
 	_add_touch_button(layer, "JUMP", Vector2(-145, -70), "jump")
+	_build_start_menu(layer)
+
+func _build_start_menu(layer: CanvasLayer) -> void:
+	start_menu = PanelContainer.new()
+	start_menu.anchor_left = 0.5
+	start_menu.anchor_right = 0.5
+	start_menu.anchor_top = 0.5
+	start_menu.anchor_bottom = 0.5
+	start_menu.offset_left = -190
+	start_menu.offset_right = 190
+	start_menu.offset_top = -125
+	start_menu.offset_bottom = 125
+	layer.add_child(start_menu)
+	var menu_column := VBoxContainer.new()
+	menu_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	start_menu.add_child(menu_column)
+	var menu_title := Label.new()
+	menu_title.text = "PK ADVENTURE"
+	menu_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	menu_title.add_theme_font_size_override("font_size", 30)
+	menu_column.add_child(menu_title)
+	var subtitle := Label.new()
+	subtitle.text = "Collect 5 coins, dodge hazards, reach the flag!"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	menu_column.add_child(subtitle)
+	var start_button := Button.new()
+	start_button.text = "START ADVENTURE"
+	start_button.custom_minimum_size = Vector2(0, 58)
+	start_button.pressed.connect(_start_game)
+	menu_column.add_child(start_button)
+
+func _start_game() -> void:
+	game_started = true
+	start_menu.visible = false
+	pause_button.visible = true
+	player.set_physics_process(true)
 
 func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, action: String) -> void:
 	var button := Button.new()
@@ -479,6 +520,8 @@ func _best_time_text() -> String:
 	return "Best: %02d:%02d" % [int(best_time) / 60, int(best_time) % 60]
 
 func _toggle_pause() -> void:
+	if not game_started:
+		return
 	var should_pause := not get_tree().paused
 	get_tree().paused = should_pause
 	pause_button.text = "Resume" if should_pause else "Pause"
