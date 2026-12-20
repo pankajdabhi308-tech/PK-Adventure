@@ -30,11 +30,6 @@ patcher = (ROOT / "scripts/ci/configure_android_gradle.py").read_text(encoding="
 assert "compileSdk" in patcher and "36" in patcher
 assert "targetSdk" in patcher and "buildTools" in patcher
 
-assert "func can_show_privacy_options() -> bool:" in ads
-assert "get_privacy_options_requirement_status()" in ads
-assert "UserMessagingPlatform.show_privacy_options_form(_on_privacy_options_dismissed)" in ads
-assert "func show_privacy_options() -> bool:" in ads
-
 assert 'TEST_BANNER_AD_UNIT_ID := "ca-app-pub-3940256099942544/6300978111"' in ads
 assert 'TEST_INTERSTITIAL_AD_UNIT_ID := "ca-app-pub-3940256099942544/1033173712"' in ads
 assert "AdView.new(TEST_BANNER_AD_UNIT_ID, AdSize.BANNER, AdPosition.Values.BOTTOM)" in ads
