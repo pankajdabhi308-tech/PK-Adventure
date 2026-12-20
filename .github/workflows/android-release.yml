@@ -83,7 +83,7 @@ jobs:
           godot --headless --path . --quit-after 5 2>&1 | tee /tmp/godot-smoke.log
 
       - name: Run startup audit and project checks
-        if: always()
+        if: success()
         run: |
           if [ -f /tmp/godot-import.log ] && [ -f /tmp/godot-smoke.log ]; then
             python3 tests/validate_godot_startup_log.py /tmp/godot-import.log /tmp/godot-smoke.log
