@@ -420,7 +420,7 @@ The CI fixture correction and exact-commit Godot/debug APK validation above comp
 - Owner Redmi gameplay test remains a mandatory later gate; all gameplay changes remain frozen.
 
 
-## Authoritative task tracker — VERSION 1.1 — 2026-12-20
+## Authoritative task tracker — VERSION 1.3 — 2026-12-20
 
 This section supersedes earlier "17-item plan" and "16 items remain" snapshots above. Task accounting follows the owner's 17-task master command. Two tasks are now fully satisfied by committed source-audit documentation and native implementation plus CI evidence; they are removed from the open list. Historical entries above are retained as audit history, not current status.
 
@@ -434,40 +434,44 @@ This section supersedes earlier "17-item plan" and "16 items remain" snapshots a
 - This verifies implementation, compilation, packaging and callback wiring; it does not claim physical-device form presentation/withdrawal behavior. Redmi runtime consent edge cases remain in TASK 07 / TASK 11.
 - Gameplay movement, jump, touch controls, levels, coins, rewards, enemies, progression and gameplay HUD were not changed. The new entry point is confined to the pre-game start menu.
 
+- [x] TASK 03 — Consent Automated Tests completed on candidate commit `d26bbb81f8eef124bf6d54fb5c9abe61b78b3961`. Added pure decision logic in `scripts/consent_policy.gd`, used by AdsManager, and a headless GDScript suite `tests/test_consent_policy.gd` with 15 cases covering accepted permission, denied/no ad permission, unknown, offline/update failure, missing bridge, privacy-options REQUIRED/NOT_REQUIRED/UNKNOWN, and initial consent form availability.
+- Wired the 15-case test script into both Godot and Android workflows. Godot validation run `50648998689` passed; its log records all 15 PASS results. Android APK run `50648998727` passed and ran the same consent policy test suite before export; APK archive/package/signature checks and UMP manifest/DEX checks also passed.
+- Android debug APK artifact `17374888035`, 57,889,193-byte artifact ZIP; contained APK 159,220,256 bytes; SHA-256 `a134a0ae25013dbc2d096ff882e6ab444a476dc1b0d36f453070f4b317b64e80`. CI debug-signed only, not owner-signed.
+- Denial is tested as UMP `canRequestAds() == false`; no assumption is made that UMP has a standalone DENIED consent-status enum. Offline/update failure and unavailable bridge remain fail-closed.
+
 ### Current authoritative totals
 
 - Initial completed tasks: 18
-- Newly completed in VERSION 1.1: 2
-- Total completed: 20
+- Newly completed through VERSION 1.3: 3
+- Total completed: 21
 - Initial remaining tasks: 17
-- Remaining tasks now: 15
+- Remaining tasks now: 14
 - Owner gameplay testing remains a separate required gate and is not counted as completed.
 
-### Remaining tasks — VERSION 1.1 (15)
+### Remaining tasks — VERSION 1.3 (14)
 
-1. [ ] TASK 03 — Consent Automated Tests: test accepted, denied, unknown, offline, privacy-options availability and fail-closed behavior; run in CI.
-2. [ ] TASK 04 — Google Ads Data Safety Audit: inspect pinned Google Mobile Ads SDK behavior, advertising identifier and AdServices use; document verified data behavior for Play Console disclosures.
-3. [ ] TASK 05 — Banner and Interstitial Runtime Verification: verify load/display, lifecycle, placement, duplicate prevention and navigation behavior on a physical Android device; prepare reproducible Redmi test steps.
-4. [ ] TASK 06 — Rewarded Ads Verification: verify load, earned-reward callback, exactly-once reward guarding and no reward on failure; add automated tests and device test plan.
-5. [ ] TASK 07 — Consent Edge Case Verification: verify denied/withdrawn consent, offline/network errors, first/repeat launch and app restart; preserve fail-closed behavior.
-6. [ ] TASK 08 — Ad Lifecycle Verification: verify pause/resume, scene navigation, repeated scene entry, reload, duplicate prevention and memory/lifecycle behavior; production ads stay disabled pending owner approval.
-7. [ ] TASK 09 — Godot Headless Diagnostics: classify dummy-renderer, mesh and ObjectDB warnings as headless-only or potentially runtime-relevant using evidence; do not modify gameplay scenes.
-8. [ ] TASK 10 — Android Performance Diagnostics: collect startup, memory, APK size, resource-loading and crash evidence; no physical-device performance claims without measurement.
-9. [ ] TASK 11 — Owner Redmi Device Testing: owner installs current debug APK on Redmi Android 15 and reports launch, screen, touch and runtime results; keep gameplay frozen until owner approves.
-10. [ ] TASK 12 — Existing Keystore Secret Correction: owner securely corrects Base64 encoding of the existing keystore secret while preserving signing identity; never request secret/password in chat.
-11. [ ] TASK 13 — Signed Release APK: after owner secret correction, export and verify owner-signed APK package, archive and signature; upload artifact.
-12. [ ] TASK 14 — Signed Play Store AAB: after signing is available, export and verify AAB integrity, metadata, manifest, ABIs, resources and signature; upload artifact.
-13. [ ] TASK 15 — Play Store Listing and Policy Preparation: prepare accurate listing, screenshots, privacy policy, Ads declaration, Data Safety, target audience and content-rating materials based on verified app behavior.
-14. [ ] TASK 16 — Final Release QA: run Godot, Android, signed APK/AAB, permission, consent and security checks; include owner gameplay approval before final release QA is accepted.
-15. [ ] TASK 17 — Final APK/AAB Delivery: provide final owner-signed APK/AAB, verify signatures and SHA-256, publish release artifacts and provide download links; no Play Store publication without explicit owner approval.
+1. [ ] TASK 04 — Google Ads Data Safety Audit: inspect pinned Google Mobile Ads SDK behavior, advertising identifier and AdServices use; document verified data behavior for Play Console disclosures.
+2. [ ] TASK 05 — Banner and Interstitial Runtime Verification: verify load/display, lifecycle, placement, duplicate prevention and navigation behavior on a physical Android device; prepare reproducible Redmi test steps.
+3. [ ] TASK 06 — Rewarded Ads Verification: verify load, earned-reward callback, exactly-once reward guarding and no reward on failure; add automated tests and device test plan.
+4. [ ] TASK 07 — Consent Edge Case Verification: verify denied/withdrawn consent, offline/network errors, first/repeat launch and app restart; preserve fail-closed behavior.
+5. [ ] TASK 08 — Ad Lifecycle Verification: verify pause/resume, scene navigation, repeated scene entry, reload, duplicate prevention and memory/lifecycle behavior; production ads stay disabled pending owner approval.
+6. [ ] TASK 09 — Godot Headless Diagnostics: classify dummy-renderer, mesh and ObjectDB warnings as headless-only or potentially runtime-relevant using evidence; do not modify gameplay scenes.
+7. [ ] TASK 10 — Android Performance Diagnostics: collect startup, memory, APK size, resource-loading and crash evidence; no physical-device performance claims without measurement.
+8. [ ] TASK 11 — Owner Redmi Device Testing: owner installs current debug APK on Redmi Android 15 and reports launch, screen, touch and runtime results; keep gameplay frozen until owner approves.
+9. [ ] TASK 12 — Existing Keystore Secret Correction: owner securely corrects Base64 encoding of the existing keystore secret while preserving signing identity; never request secret/password in chat.
+10. [ ] TASK 13 — Signed Release APK: after owner secret correction, export and verify owner-signed APK package, archive and signature; upload artifact.
+11. [ ] TASK 14 — Signed Play Store AAB: after signing is available, export and verify AAB integrity, metadata, manifest, ABIs, resources and signature; upload artifact.
+12. [ ] TASK 15 — Play Store Listing and Policy Preparation: prepare accurate listing, screenshots, privacy policy, Ads declaration, Data Safety, target audience and content-rating materials based on verified app behavior.
+13. [ ] TASK 16 — Final Release QA: run Godot, Android, signed APK/AAB, permission, consent and security checks; include owner gameplay approval before final release QA is accepted.
+14. [ ] TASK 17 — Final APK/AAB Delivery: provide final owner-signed APK/AAB, verify signatures and SHA-256, publish release artifacts and provide download links; no Play Store publication without explicit owner approval.
 
 ### Current verified CI / release checkpoint
 
-- Main branch at session start: `ee10f58e65447cc2162d95bc9a8e01e3636794c3`; TASK 02 candidate branch latest commit: `2a76b5b64f9552921303e01c100a731323194529`.
-- Godot validation run `50647655588`: success on the TASK 02 candidate commit.
-- Android debug APK run `50647655584`: success on the TASK 02 candidate commit. The generated template was patched at the actual flattened `android/build` root, the native Java bridge compiled, APK package/signature checks passed, final manifest plugin metadata and DEX class checks passed, and artifacts uploaded.
-- Debug APK artifact `17374692854`, artifact archive size 57,885,589 bytes; APK size 159,216,372 bytes; SHA-256 `18d4348694982e0c40b9442e131073b09484d39f0892e6e7ddbbc3fdc946c6cb`. CI debug-signed only, not a release APK.
-- TASK 02 is removed from the remaining list. Current total: 20 completed / 15 remaining.
-- Owner release run `50644528053` remains failed at signing preflight because existing `PK_ADVENTURE_KEYSTORE_BASE64` was invalid Base64; no signed release APK/AAB produced.
+- Main branch after TASK 02 merge: `a846fd509b5a83b0b816e50ac82dc753b12826f7`; TASK 03 candidate commit: `d26bbb81f8eef124bf6d54fb5c9abe61b78b3961`.
+- Godot validation run `50648998689`: success; all 15 consent-policy cases passed.
+- Android APK run `50648998727`: success; all 15 consent-policy cases passed, Android template/native bridge compiled, APK archive/package/signature checks passed, merged manifest and DEX plugin checks passed, and artifacts uploaded.
+- Debug APK artifact `17374888035`, artifact archive size 57,889,193 bytes; APK size 159,220,256 bytes; SHA-256 `a134a0ae25013dbc2d096ff882e6ab444a476dc1b0d36f453070f4b317b64e80`. CI debug-signed only, not a release APK.
+- TASK 02 and TASK 03 are removed from the remaining list. Current total: 21 completed / 14 remaining (VERSION 1.3).
+- Owner release run `50648653927` failed at signing preflight because existing `PK_ADVENTURE_KEYSTORE_BASE64` is invalid Base64; no signed release APK/AAB produced.
 - Actual UMP form presentation and consent withdrawal have not been physically exercised; remain in TASK 07 / TASK 11.
 - No gameplay controls, levels, coins, rewards, enemies, progression or gameplay HUD were changed. Privacy Options entry point is only in the pre-game start menu.

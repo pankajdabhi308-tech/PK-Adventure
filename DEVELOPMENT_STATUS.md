@@ -221,3 +221,22 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - TASK 02 is marked complete in the authoritative ledger. Progress: **20 completed / 15 remaining**.
 - Verification boundary: the native bridge is compiled and packaged, but actual UMP form display, selection and withdrawal effects still require physical-device consent tests under TASK 07 / TASK 11. Do not claim Redmi runtime verification yet.
 - Existing owner release blocker remains: private `PK_ADVENTURE_KEYSTORE_BASE64` secret previously failed strict Base64 validation. Do not request or reveal its value; do not replace the original signing key.
+
+
+## TASK 03 — Consent Automated Tests verified — 2026-12-20
+
+- Candidate commit: `d26bbb81f8eef124bf6d54fb5c9abe61b78b3961`.
+- Added pure consent decision policy `scripts/consent_policy.gd` and integrated it into AdsManager so the tested policy is the production ad/privacy gate.
+- Added `tests/test_consent_policy.gd` with 15 executable headless cases:
+  - UMP allows ads after successful update (accepted/obtained).
+  - UMP does not allow ads (denied/no ad permission).
+  - Unknown consent and offline/update failure block ads.
+  - Missing native bridge blocks ads.
+  - Privacy Options is visible only for REQUIRED status after successful update and with bridge available.
+  - Initial consent form loads only when update succeeded, form is available and consent is required.
+- Godot validation run `50648998689`: success; log confirms all 15 cases passed.
+- Android APK run `50648998727`: success; same 15 tests passed before export; APK export, package/signature validation, UMP manifest/DEX verification and artifact uploads passed.
+- Debug APK artifact `17374888035`, 57,889,193-byte artifact ZIP; APK size 159,220,256 bytes; SHA-256 `a134a0ae25013dbc2d096ff882e6ab444a476dc1b0d36f453070f4b317b64e80`. CI debug-signed only, not owner-signed.
+- Progress: **21 completed / 14 remaining — VERSION 1.3**.
+- Verification boundary: automated policy tests cover the decision gates; they do not simulate the live Google UMP UI, network stack, or physical consent withdrawal. Those runtime cases remain in TASK 07 / TASK 11.
+- Gameplay code, scenes, controls, levels and progression were not changed.

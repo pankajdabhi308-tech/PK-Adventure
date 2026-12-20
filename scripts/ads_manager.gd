@@ -1,5 +1,7 @@
 extends Node
 
+const ConsentPolicy = preload("res://scripts/consent_policy.gd")
+
 signal privacy_options_availability_changed(required: bool)
 signal privacy_options_form_dismissed(success: bool, error_message: String)
 signal rewarded_ad_loaded
@@ -66,10 +68,11 @@ func _on_consent_update_success() -> void:
 	_consent_info_updated = true
 	privacy_options_availability_changed.emit(is_privacy_options_required())
 	var consent_info = UserMessagingPlatform.consent_information
-	if (
-		consent_info.get_is_consent_form_available()
-		and consent_info.get_consent_status() == ConsentInformation.ConsentStatus.REQUIRED
-	):
+	if ConsentPolicy.should_load_initial_consent_form(
+			_consent_info_updated,
+			consent_info.get_is_consent_form_available(),
+			consent_info.get_consent_status() == ConsentInformation.ConsentStatus.REQUIRED
+		):
 		UserMessagingPlatform.load_consent_form(
 			_on_initial_consent_form_loaded,
 			_on_consent_form_load_failed
@@ -116,16 +119,26 @@ func _complete_consent_flow() -> void:
 
 
 func is_privacy_options_required() -> bool:
-	if not _consent_info_updated or not is_instance_valid(_privacy_options_plugin):
-		return false
-	return _privacy_options_plugin.get_privacy_options_requirement_status() == 2
+	var bridge_available: bool = is_instance_valid(_privacy_options_plugin)
+	var requirement_status: int = ConsentPolicy.STATUS_UNKNOWN
+	if bridge_available:
+		requirement_status = int(_privacy_options_plugin.get_privacy_options_requirement_status())
+	return ConsentPolicy.is_privacy_options_required(
+		_consent_info_updated,
+		bridge_available,
+		requirement_status
+	)
 
 
 func can_request_ads() -> bool:
-	return (
-		_consent_info_updated
-		and is_instance_valid(_privacy_options_plugin)
-		and _privacy_options_plugin.can_request_ads()
+	var bridge_available: bool = is_instance_valid(_privacy_options_plugin)
+	var ump_allows_ads: bool = false
+	if bridge_available:
+		ump_allows_ads = bool(_privacy_options_plugin.can_request_ads())
+	return ConsentPolicy.can_request_ads(
+		_consent_info_updated,
+		bridge_available,
+		ump_allows_ads
 	)
 
 
@@ -146,10 +159,20 @@ func _on_privacy_options_form_dismissed(
 		privacy_status: int
 	) -> void:
 	_privacy_form_showing = false
-	_consent_ready = ads_allowed
-	privacy_options_availability_changed.emit(privacy_status == 2)
+	_consent_ready = ConsentPolicy.can_request_ads(
+		_consent_info_updated,
+		is_instance_valid(_privacy_options_plugin),
+		ads_allowed
+	)
+	privacy_options_availability_changed.emit(
+		ConsentPolicy.is_privacy_options_required(
+			_consent_info_updated,
+			is_instance_valid(_privacy_options_plugin),
+			privacy_status
+		)
+	)
 	privacy_options_form_dismissed.emit(success, error_message)
-	if not ads_allowed:
+	if not _consent_ready:
 		_disable_ads_after_consent_change()
 		return
 	_complete_consent_flow()
