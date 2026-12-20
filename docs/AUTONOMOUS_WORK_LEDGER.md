@@ -348,3 +348,13 @@ Last commit: a3ff3976011801445b2e06cd48cdb2dfab1953f8
 ## Current checkpoint
 - Main commit: 206c008a0e74af407edd1e0041aeb3b5ec559a67.
 - Next: verify corrected secret-audit test; verify APK/AAB tests; inspect next debug APK and permission artifact; continue performance/startup and UMP compatibility work; retry signing only after owner securely corrects the existing keystore Base64 secret.
+
+
+## CI follow-up — 2026-12-20 (large-file fixture self-detection)
+
+- [x] Inspected the completed workflows for commit `dc24df087525561fb2aa0aad260f702edebffb3a`: Godot run `50644218972` and Android debug run `50644218987` both failed in the combined source-check step; no debug APK artifact was produced. Release run `50644218983` failed before export because the existing owner keystore Base64 secret is malformed; no release APK/AAB was produced.
+- [x] Diagnosed the corrected >2 MB regression fixture: the test constructed a complete credential signature as one literal in the tracked test source, so the repository-wide secret scanner detected the test fixture itself. The test should construct the same runtime byte sequence from split literals so the scanner validates behavior without storing a scanner-matching token signature in source.
+- [ ] Fixture self-detection correction and next CI validation are pending. Do not mark the seven-test security suite or APK/AAB artifact suite as passed yet.
+- [ ] Godot and Android job logs also show 93 dummy-renderer/exit diagnostics during headless smoke testing; the workflow classifies these as warnings for target-device investigation, not confirmed runtime defects. No gameplay scene/source edits are authorized.
+- [ ] Owner signing remains blocked by invalid Base64 in the existing keystore secret; preserve the current signing identity.
+- Main commit at this checkpoint: `dc24df087525561fb2aa0aad260f702edebffb3a`.

@@ -32,7 +32,7 @@ class RepositorySecretAuditTests(unittest.TestCase):
         self.assertTrue(audit_tracked_files(files))
 
     def test_rejects_openrouter_key_signature(self):
-        files = {"settings.txt": b"sk-or-v1-" + b"a" * 48}
+        files = {"settings.txt": b"sk-or-" + b"v1-" + b"a" * 48}
         self.assertTrue(audit_tracked_files(files))
 
     def test_scans_credentials_after_two_megabytes(self):
