@@ -132,3 +132,20 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - ⏳ Pending: original owner-signed Release APK remains blocked by the existing malformed Base64 keystore secret recorded above; preserve the original signing identity.
 - ⏳ Pending: Play Store account, developer verification, store assets, privacy/data-safety and content declarations, AAB/release checks and owner approvals.
 - Next independent task: run Godot validation and Debug APK build on the new save/progression test commit, then inspect export configuration and CI verification for ABI/minimum-SDK coverage before expanding compatibility safely.
+
+
+## Android ARM device coverage improvement — 2026-12-20
+
+- Latest compatibility changes on `main`:
+  - `b40e3f79be5b6fa299b1010ae59460ba1b965a02`: enabled both `armeabi-v7a` (32-bit ARM) and `arm64-v8a` (64-bit ARM) in the existing Godot Android export preset.
+  - `f2407be30a690bcdf63856e62140be1b26c320f2`: added a source assertion that both ARM architectures remain enabled.
+  - `d5527e6e4bc5af328f094a266d252b3a77170ff0`: strengthened APK archive validation to require both Godot Android runtime libraries.
+- Rationale: wider Android hardware coverage than arm64-only. This does not prove every phone is supported; x86/x86_64 devices, Android API compatibility, GPU/driver differences, screen layouts and physical gameplay remain separate validation items. Multi-ABI APK size and actual export success must be checked by the newly triggered CI.
+- Existing CI workflow review: Debug workflow performs Godot 4.3 import and scene smoke test, then APK archive integrity, package ID and Android signature checks. Its APK validator previously required only arm64; it now requires both ARM runtime libraries. Current release workflow remains manual and owner-signed; no signing identity was changed.
+- On the previous save/progression test commit `f61d71b9c4c9b4017ec7277aaea793116bdc994d`, Godot validation #129 (run `50627604988`) passed. Debug APK build #129 (run `50627605035`) was still in progress at the last check.
+- On status commit `a8f25920cb93ea8a190b324f0e9a721c56ce1298`, Godot validation #130 (run `50627621269`) passed. Debug APK build #130 (run `50627621170`) was still in progress at the last check.
+- 🔍 Needs Testing: both-ABI export and APK contents on latest compatibility commits; wait for the newest Godot validation and APK build outcomes before marking complete.
+- 🔍 Needs Testing: Android API minimum/target behavior and actual device compatibility across manufacturers/OS versions.
+- ⏳ Pending: original owner-signed release remains blocked by the previously documented malformed Base64 signing secret. No replacement key or bypass.
+- ⏳ Pending: Play Store owner account and verification, store listing, policy declarations, content rating, release AAB/signature validation and publication approvals.
+- Next task: verify the newest multi-ABI APK build and artifact; then review Android manifest/API-level configuration and implement only changes supported by Godot 4.3 and CI evidence.
