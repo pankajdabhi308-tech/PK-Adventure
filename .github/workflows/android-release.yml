@@ -70,10 +70,25 @@ jobs:
 
       - name: Import and validate project
         run: |
-          godot --headless --editor --path . --quit 2>&1 | tee /tmp/godot-import.log
-          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-import.log; then cat /tmp/godot-import.log; exit 1; fi
+          bash scripts/ci/run_headless_import.sh
+          # The helper restores project.godot; keep the AdMob plugin enabled for export.
+          grep -Fq 'enabled=PackedStringArray("res://addons/admob/plugin.cfg")' project.godot
+
+      - name: Run game scene smoke test
+        run: |
+          set -o pipefail
           godot --headless --path . --quit-after 5 2>&1 | tee /tmp/godot-smoke.log
-          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-smoke.log; then cat /tmp/godot-smoke.log; exit 1; fi
+
+      - name: Run startup audit and project checks
+        if: always()
+        run: |
+          if [ -f /tmp/godot-import.log ] && [ -f /tmp/godot-smoke.log ]; then
+            python3 tests/validate_godot_startup_log.py /tmp/godot-import.log /tmp/godot-smoke.log
+          else
+            echo 'Godot startup logs were not both generated; audit cannot run.'
+            exit 1
+          fi
+          python3 -m unittest discover -s tests -p 'test_startup_log_audit.py' -v
           python3 tests/validate_game.py
           python3 tests/validate_ads.py
           python3 tests/validate_admob_api.py
