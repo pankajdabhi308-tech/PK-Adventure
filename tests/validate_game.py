@@ -35,6 +35,10 @@ assert game.count("_make_hazard(Vector3(") >= 3, "Expected visible hazard challe
 assert "current_level >= 2" in game and "current_level >= 3" in game
 assert "func _next_level()" in game and "unlocked_level" in game
 assert "func _on_level_selected(index: int)" in game and "selected_level" in game
+assert "func _build_start_menu(layer: CanvasLayer)" in game
+assert 'start_button.text = "START ADVENTURE"' in game
+assert "func _start_game()" in game and "player.set_physics_process(true)" in game
+assert "game_started and not level_completed" in game
 assert "level_select.item_selected.connect(_on_level_selected)" in game
 assert '"Level: %d / 3" % current_level' in game
 assert 'next_level_button.text = "Next Level"' in game
@@ -63,4 +67,4 @@ assert "architectures/arm64-v8a=true" in presets
 assert "func _animate_hero(" in player and "ArmLeft" in game and "ShoeRight" in game
 
 print("PK Adventure source checks passed.")
-print("Verified project entry scene, player controls, collectible flow, three-stage progression, lives and game-over flow, themed environments, finish trigger, replay, and Android export preset.")
+print("Verified project entry scene, player controls, collectible flow, three-stage progression, lives and game-over flow, themed environments, main menu, level selection, finish trigger, replay, and Android export preset.")
