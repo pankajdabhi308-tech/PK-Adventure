@@ -25,9 +25,9 @@ for required in (CONFIG, APP_GRADLE, MANIFEST, BRIDGE_SOURCE):
 # Preserve the existing SDK configuration behavior and fail if the template shape changes.
 config = CONFIG.read_text(encoding="utf-8")
 patterns = {
-    "compileSdk": (r"(compileSdk\\s*:\\s*)\\d+", "compileSdk : 36"),
-    "targetSdk": (r"(targetSdk\\s*:\\s*)\\d+", "targetSdk : 36"),
-    "buildTools": (r"(buildTools\\s*:\\s*)'[^']+'", "buildTools : '36.0.0'"),
+    "compileSdk": (r"(compileSdk\s*:\s*)\d+", "compileSdk : 36"),
+    "targetSdk": (r"(targetSdk\s*:\s*)\d+", "targetSdk : 36"),
+    "buildTools": (r"(buildTools\s*:\s*)'[^']+'", "buildTools : '36.0.0'"),
 }
 for name, (pattern, replacement) in patterns.items():
     updated, count = re.subn(pattern, replacement, config, count=1)
@@ -42,7 +42,7 @@ gradle = APP_GRADLE.read_text(encoding="utf-8")
 if gradle.count("dependencies {") != 1:
     raise SystemExit(f"Expected exactly one dependencies block in {APP_GRADLE}")
 if UMP_DEPENDENCY not in gradle:
-    gradle = gradle.replace("dependencies {", f"dependencies {{\\n    {UMP_DEPENDENCY}", 1)
+    gradle = gradle.replace("dependencies {", f"dependencies {{\n    {UMP_DEPENDENCY}", 1)
 APP_GRADLE.write_text(gradle, encoding="utf-8")
 
 # Godot Android Plugin v2 loads the initializer from application manifest metadata.
@@ -52,7 +52,7 @@ if manifest.count("org.godotengine.plugin.v2.PKPrivacyOptions") > 1:
 if "org.godotengine.plugin.v2.PKPrivacyOptions" not in manifest:
     if manifest.count("</application>") != 1:
         raise SystemExit("Expected exactly one application closing tag in Android manifest")
-    manifest = manifest.replace("</application>", f"        {PLUGIN_META}\\n    </application>", 1)
+    manifest = manifest.replace("</application>", f"        {PLUGIN_META}\n    </application>", 1)
 MANIFEST.write_text(manifest, encoding="utf-8")
 
 # The Godot 4.3 app template compiles Java sources from app/src.
