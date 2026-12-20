@@ -2,11 +2,11 @@
 
 Last reviewed: 2026-12-20
 Branch: main
-Last commit: 70afbd3aa1bf69581ac785a688c1d97cf7f13482
+Last commit: 0c27f0ad8f11d4b83e1d4357d6994b1ba9fdedfa
 
 ## Completed Tasks (evidence)
 
-- [x] Added `tests/validate_apk_permissions.py`: parses the merged APK permission report, requires INTERNET, rejects duplicate declarations, and blocks unexpected camera, microphone, contacts, call-log, phone, location, SMS and broad-storage permissions. Parser fixture passed locally on 2026-12-20; real APK execution is pending CI.
+- [x] Added `tests/validate_apk_permissions.py`: parses the merged APK permission report, requires INTERNET, rejects duplicate declarations, and blocks unexpected camera, microphone, contacts, call-log, phone, location, SMS and broad-storage permissions. Real merged APK execution passed in run 50639077270; artifact 17370409982 was downloaded and inspected.
 - [x] Wired merged-manifest permission auditing into debug APK and owner-release APK workflows; each workflow now saves a human-readable permission report as a separate artifact (commits 98be90389c8327b6fc17977222f72932dcb12810 and 2b14af7cd0235f1aa3dc835caafe729ecba5df11).
 - [x] Aligned the release workflow's project preflight with the current debug/Godot checks by adding pinned AdMob API and Android export configuration validation before release export (commit 2b14af7cd0235f1aa3dc835caafe729ecba5df11).
 - [x] Added `tests/validate_aab.py` to validate AAB ZIP integrity, safe/unique paths, bundle metadata, base manifest, both Android ABIs, and required Godot game resources; a synthetic AAB fixture passed locally.
@@ -37,11 +37,14 @@ Last commit: 70afbd3aa1bf69581ac785a688c1d97cf7f13482
 - Latest debug APK artifact: `PKAdventure-debug-apk`, artifact ID `17370978654`, size 57,884,529 bytes, SHA-256 `93f3d8822364951d98b283f4e48d6f911293c0f9e4245a43449427aad224818e`, expires 2027-01-03 14:45:47 UTC. This is CI-debug signed and is for device testing only, not Play Store release.
 - Latest merged APK permission report artifact: `PKAdventure-android-permission-audit`, artifact ID `17370409982`. Downloaded and inspected report. It contains INTERNET, ACCESS_NETWORK_STATE, AD_ID / Google advertising identifier and Android AdServices attribution/topics permissions, WAKE_LOCK, FOREGROUND_SERVICE and the app's dynamic receiver permission. No camera, microphone, contacts, call-log, phone, location, SMS or broad-storage permission appeared. The permission validator passed on the real merged APK.
 - Godot and Android workflow results are successful for commit `df864349b61a32eced8d70df3f3c39eaf3532545`; no owner-signed release APK/AAB was produced by these debug workflows.
+- Later Godot validation run `50639409835` succeeded on commit `d0f96d988be0506698c48fa75e36eaf087c9583b`, but log inspection found a native Godot signal-11 crash report during AdMob editor plugin import and repeated dummy-renderer mesh errors during headless scene smoke test. Actions did not fail because the workflow only greps script parse errors. See `docs/CI_STARTUP_DIAGNOSTICS.md`; root cause and real-device impact are unconfirmed.
+- Android APK run `50639409782` on commit `d0f96d988be0506698c48fa75e36eaf087c9583b` passed import, smoke-test and source-check steps; Gradle/export/artifact steps were still running when reviewed.
 
 ## Pending Tasks
 
 - [ ] Execute the new AAB export and signed bundle validation in the owner release workflow after the owner signing secrets are securely configured.
 
+- [ ] Investigate the Godot headless import signal-11 crash and dummy-renderer mesh errors recorded in `docs/CI_STARTUP_DIAGNOSTICS.md`; do not touch gameplay scenes before owner testing.
 - [ ] Verify AdMob banner and interstitial runtime behavior on a real Android device; source checks are not runtime proof.
 - [ ] Verify rewarded-ad callback and consent-gating behavior on device.
 - [ ] UMP privacy-options UI remains unavailable in pinned v4.3.1 GDScript wrapper; investigate native extension or later compatible plugin only after source verification.
@@ -64,7 +67,8 @@ Last commit: 70afbd3aa1bf69581ac785a688c1d97cf7f13482
 
 ## Last Successful Validation
 
-- Latest new permission-check parser fixture passed locally; workflow execution for commits 258ffb879d74ec57142737301bb51827f2399c8c / 98be90389c8327b6fc17977222f72932dcb12810 / 2b14af7cd0235f1aa3dc835caafe729ecba5df11 was queued/in progress at last check, so no new CI pass is claimed.
+- Real APK permission audit passed in Android run 50639077270 on commit df864349b61a32eced8d70df3f3c39eaf3532545.
+- Godot run 50639409835 passed Actions but its log contains native signal-11 and dummy-renderer errors; treat startup cleanliness as unresolved.
 
 - Godot project validation run 50633494184: success (commit 708f7e007ed505b92e2d500bd3c812ad7b44be29).
 - Android APK run 50633494165: success; archive checks, APK v2 signature and package/min/target SDK checks passed; artifact 17369336577 uploaded.
@@ -73,7 +77,7 @@ Last commit: 70afbd3aa1bf69581ac785a688c1d97cf7f13482
 ## Current GitHub Actions Status
 
 - Latest fully validated code commit: df864349b61a32eced8d70df3f3c39eaf3532545. Godot run 50639077301 and Android APK run 50639077270 both succeeded; real merged APK permission audit and both artifacts are verified.
-- Current main commit: 70afbd3aa1bf69581ac785a688c1d97cf7f13482. New Godot run 50639394453 and Android APK run 50639394473 were queued immediately after the ledger-only documentation commit; their results are pending. The prior successful run remains valid evidence for df864349b61a32eced8d70df3f3c39eaf3532545.
+- Current main has advanced with diagnostics documentation commit `0c27f0ad8f11d4b83e1d4357d6994b1ba9fdedfa`. Godot run 50639409835 passed with the log issue documented above. Android run 50639409782 passed import, scene smoke test and source checks; later build/export steps were still running at last check.
 
 - Latest Godot validation: success, run 50633494184.
 - Latest Android APK build: success, run 50633494165; APK artifact 17369336577 is available until 2027-01-03.
@@ -81,8 +85,8 @@ Last commit: 70afbd3aa1bf69581ac785a688c1d97cf7f13482
 
 ## Next 5 Tasks
 
-1. Review the next workflow runs triggered by the latest ledger-only commit and confirm no documentation-only regression.
-2. Review Android export/startup logs for non-gameplay warnings and record only actionable defects.
-3. Verify a supported UMP privacy-options implementation path without using methods absent from the pinned v4.3.1 wrapper.
-4. Run the owner-signed APK/AAB workflow after the owner securely configures the three required signing secrets; do not request secrets in chat.
-5. Prepare Play Store policy, privacy, data-safety, and target-audience declarations; keep owner-controlled declarations pending approval.
+1. Investigate and isolate the headless Godot signal-11 crash associated in logs with the AdMob editor plugin's iOS install message.
+2. Classify the dummy-renderer mesh errors and add reliable CI crash/error detection after determining which messages are actionable.
+3. Confirm Android run 50639409782 completes APK export, signature, permission audit and artifact upload.
+4. Verify a supported UMP privacy-options implementation path without using methods absent from the pinned v4.3.1 wrapper.
+5. Run owner-signed APK/AAB only after owner securely configures signing secrets; prepare Play Store declarations with owner approval.
