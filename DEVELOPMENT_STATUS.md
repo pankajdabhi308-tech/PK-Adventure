@@ -6,9 +6,9 @@ Branch: main
 
 ## Latest verified source and CI
 - Latest game-source commit inspected: 1d22bedeac8cb328c28499007f92adbb6e09597f (the newer c9d692c1d3420dbf5b3c4ab2f544bf6db34e986f commit updates this status record only).
-- Latest main-branch Godot validation run #100, ID 50594160155, on commit c9d692c1d3420dbf5b3c4ab2f544bf6db34e986f: ✅ success; all validation job steps completed.
-- Latest main-branch Android APK build run #95, ID 50594160249, on commit c9d692c1d3420dbf5b3c4ab2f544bf6db34e986f: ✅ success; all 13 build/export/verification/upload steps completed.
-- Latest Debug APK artifact from run #95: PKAdventure-debug-apk, artifact ID 17353435005, size 23,916,660 bytes, SHA-256 79ee82f1ffffda763b7ed7425e81f21246841e4d792fc7e69141c188e91891dd. Artifact is not expired (expires 2027-01-03).
+- Latest main-branch Godot validation run #101, ID 50617337855, on commit cea12f64b2e9ca572f4eafd339628a9165faeefa: ✅ success; all validation job steps completed.
+- Latest main-branch Android APK build run #96, ID 50617337858, on commit cea12f64b2e9ca572f4eafd339628a9165faeefa: ✅ success; all 13 build/export/verification/upload steps completed.
+- Latest Debug APK artifact from run #96: PKAdventure-debug-apk, artifact ID 17362109686, size 23,916,676 bytes, SHA-256 1cffae97c9b46c52ab7e2499d1e6e6d9c6523abed181122981c9d71313a13b05. Artifact is not expired (expires 2027-01-03).
 - Package ID: com.pkadventure.game; versionName 1.0.0; versionCode 1.
 - Automated CI validates Godot import, main game scene smoke test, source checks, Android export, APK archive/package/signature checks and artifact upload. This is automated CI evidence, not physical-device gameplay evidence.
 
