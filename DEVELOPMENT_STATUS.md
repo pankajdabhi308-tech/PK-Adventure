@@ -104,3 +104,13 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - Previous hero-facing checks are now confirmed: Godot validation #123 (run `50627178381`) and Android Debug APK build #118 (run `50627178422`) both completed successfully on commit `715e275dc664b2bacf959832791dfc3796637358`. This remains automated CI evidence, not physical camera/gameplay QA.
 - 🔍 Needs Testing: focus loss, resume, multi-touch and stuck-input behavior still require physical Redmi Android 15 testing.
 - ⏳ Pending: original owner-signed Release APK remains blocked by the previously recorded malformed Base64 content in private secret `PK_ADVENTURE_KEYSTORE_BASE64`; preserve the original signing identity and do not replace or bypass it.
+
+## Verified Android focus-loss source checks — 2026-12-20
+
+- ✅ Verified Complete: Godot validation #125, run `50627369831`, passed on gameplay commit `f5516f4ac200983c9f518b0ad215b17747620fa6`.
+- ✅ Verified Complete: Godot validation #126, run `50627374561`, passed on test commit `5cfd2062baeefb7a6bd71eea453c3b2ada87d825`; the focus-loss and touch-release source assertions passed in the workflow.
+- 🔍 Needs Testing: Android Debug APK build #120 (run `50627369888`) on `f5516f4ac200983c9f518b0ad215b17747620fa6` and build #121 (run `50627374574`) on `5cfd2062baeefb7a6bd71eea453c3b2ada87d825` were still in progress at the last status inspection. Do not treat either as passed until its final conclusion and artifact are checked.
+- 🔍 Needs Testing: Godot validation #127 (run `50627394197`) and Android Debug APK build #122 (run `50627394166`) were triggered by this status-document update and were still in progress at the last inspection.
+- ⏳ Pending: physical Redmi Android 15 testing remains required for background/resume, multi-touch, movement feel, screen scaling and performance.
+- ⏳ Pending: owner-signed Release APK remains blocked by the previously recorded malformed Base64 content in the existing private secret `PK_ADVENTURE_KEYSTORE_BASE64`. Do not change or replace the owner's signing identity.
+- Next independent task: inspect and strengthen automated save/progression behavior tests without altering the existing save format; then run Godot validation and Debug APK verification.
