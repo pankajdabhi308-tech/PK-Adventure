@@ -25,6 +25,7 @@ var lives_remaining: int = 3
 var level_select: OptionButton
 var start_menu: PanelContainer
 var game_started: bool = false
+var damage_cooldown: float = 0.0
 
 func _ready() -> void:
 	_load_progress()
@@ -37,6 +38,8 @@ func _ready() -> void:
 	player.set_physics_process(false)
 
 func _process(delta: float) -> void:
+	if damage_cooldown > 0.0:
+		damage_cooldown = maxf(0.0, damage_cooldown - delta)
 	if game_started and not level_completed and not get_tree().paused:
 		for enemy in get_tree().get_nodes_in_group("patrol_enemies"):
 			if is_instance_valid(enemy):
@@ -45,6 +48,9 @@ func _process(delta: float) -> void:
 				var phase: float = enemy.get_meta("phase")
 				enemy.position.x = base_x + sin(Time.get_ticks_msec() * 0.0015 + phase) * 1.15
 				enemy.position.z = base_z + cos(Time.get_ticks_msec() * 0.0011 + phase) * 0.45
+				var enemy_visual := enemy.get_child(0) as Node3D
+				if is_instance_valid(enemy_visual):
+					enemy_visual.scale.y = 1.0 + absf(sin(Time.get_ticks_msec() * 0.004 + phase)) * 0.10
 	if game_started and not level_completed and not get_tree().paused:
 		elapsed_seconds += delta
 		if is_instance_valid(timer_label):
@@ -238,8 +244,9 @@ func _make_patrol_enemy(pos: Vector3, phase: float) -> void:
 	add_child(enemy)
 
 func _on_hazard_body_entered(body: Node3D) -> void:
-	if body != player or level_completed:
+	if body != player or level_completed or damage_cooldown > 0.0:
 		return
+	damage_cooldown = 1.35
 	if is_instance_valid(audio_manager):
 		audio_manager.play_hazard()
 	_lose_life("Careful! Try the jump and keep going!")
@@ -508,6 +515,8 @@ func _on_player_fell() -> void:
 		_lose_life("You fell off the path! Watch your steps.")
 
 func _lose_life(reason: String) -> void:
+	if lives_remaining <= 0 or level_completed:
+		return
 	lives_remaining -= 1
 	life_label.text = "Lives: %d" % maxi(lives_remaining, 0)
 	player.global_position = Vector3(0, 1.2, 0)
