@@ -17,7 +17,14 @@ Pinned Poing Studios AdMob plugin tag `v4.3.1` was inspected:
 
 This narrows the observed crash to the AdMob editor plugin's synchronous missing-binary installation path during headless editor startup. It does **not** prove which exact native call crashes or establish that Android runtime is affected. No plugin code, project plugin activation, export settings, or gameplay files were changed.
 
-## CI enforcement update — 2026-12-20\n\n- Godot run `50639870696` on commit `eb62d45436a3208299baa4107d6cf721dcb10d66` completed all steps successfully, including the four startup classifier unit tests. Its actual import log still contains the AdMob iOS installation message followed by signal 11; the smoke log still emits dummy-renderer diagnostics and ObjectDB leak warning.\n- The pinned upstream tag source confirms the iOS handler calls `check_dependencies()` and starts an iOS download if the iOS package is missing. The editor plugin's `_enter_tree()` calls `BinaryInstaller.install_missing_binaries_sync()`. However, the v4.3.1 source tree API listing does not include the referenced `binary_installer.gd` file, while the packaged release evidently does; therefore exact execution internals remain unverified.\n- Added a real-log audit step to both Godot and Android workflows. It fails CI for native crash markers or GDScript load/parse errors, while reporting dummy-renderer/ObjectDB diagnostics separately as warnings. This prevents a green CI result from hiding the observed native crash.\n- Commits: `73759d63b670e63068d77938ddda31936f08a118` and `2086f7c0f8d63a286e15d129a9acdaa7692a6311`.\n\n## Diagnostic tooling
+## CI enforcement update — 2026-12-20
+
+- Godot run `50639870696` on commit `eb62d45436a3208299baa4107d6cf721dcb10d66` completed all steps successfully, including the four startup classifier unit tests. Its actual import log still contains the AdMob iOS installation message followed by signal 11; the smoke log still emits dummy-renderer diagnostics and ObjectDB leak warning.
+- The pinned upstream tag source confirms the iOS handler calls `check_dependencies()` and starts an iOS download if the iOS package is missing. The editor plugin's `_enter_tree()` calls `BinaryInstaller.install_missing_binaries_sync()`. However, the v4.3.1 source tree API listing does not include the referenced `binary_installer.gd` file, while the packaged release evidently does; therefore exact execution internals remain unverified.
+- Added a real-log audit step to both Godot and Android workflows. It fails CI for native crash markers or GDScript load/parse errors, while reporting dummy-renderer/ObjectDB diagnostics separately as warnings. This prevents a green CI result from hiding the observed native crash.
+- Commits: `73759d63b670e63068d77938ddda31936f08a118` and `2086f7c0f8d63a286e15d129a9acdaa7692a6311`.
+
+## Diagnostic tooling
 
 Added `tests/validate_godot_startup_log.py` and `tests/test_startup_log_audit.py`:
 
