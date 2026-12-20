@@ -34,3 +34,12 @@ assert "func can_show_privacy_options() -> bool:" in ads
 assert "get_privacy_options_requirement_status()" in ads
 assert "UserMessagingPlatform.show_privacy_options_form(_on_privacy_options_dismissed)" in ads
 assert "func show_privacy_options() -> bool:" in ads
+
+assert 'TEST_BANNER_AD_UNIT_ID := "ca-app-pub-3940256099942544/6300978111"' in ads
+assert 'TEST_INTERSTITIAL_AD_UNIT_ID := "ca-app-pub-3940256099942544/1033173712"' in ads
+assert "AdView.new(TEST_BANNER_AD_UNIT_ID, AdSize.BANNER, AdPosition.Values.BOTTOM)" in ads
+assert "_banner_ad.load_ad(AdRequest.new())" in ads
+assert "InterstitialAdLoader.new().load(TEST_INTERSTITIAL_AD_UNIT_ID" in ads
+assert "func show_interstitial_ad(level_number: int) -> bool:" in ads
+assert "AdsManager.show_interstitial_ad(current_level)" in game
+assert "func _exit_tree() -> void:" in ads and "_banner_ad.destroy()" in ads
