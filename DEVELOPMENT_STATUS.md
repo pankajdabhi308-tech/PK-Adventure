@@ -53,3 +53,12 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - 🔍 Needs Testing: gameplay visuals, touch ergonomics, camera feel, frame rate, audio, save/restore and stability still require physical Redmi Android 15 testing.
 - ⏳ Pending: original owner-signed Release APK remains blocked by the previously recorded malformed Base64 content in private secret `PK_ADVENTURE_KEYSTORE_BASE64`. Do not read or reveal secret values, bypass validation, or replace the original key.
 - ⏳ Pending: Play Store preparation and publication approvals remain outstanding. No physical-device test or Play Store publication is claimed.
+
+## Save-system hardening — 2026-12-20
+
+- Change commit: `3eef928c0a301b35cc58190b75d2f717716147f2` — save loader now attempts to quarantine malformed ConfigFile data under a timestamped `.corrupt-*` path rather than silently overwriting it; save/rename failures emit explicit errors.
+- Test commit: `1f7fe5c75e4731e7b51c8e46ee00c4d66e683bc3` — static source assertions added for the quarantine path and save error reporting. These assertions are committed but have not yet been observed passing in a workflow for this exact test commit.
+- 🔍 Needs Testing: Godot validation run #113, ID `50621211463`, completed successfully on game-fix commit `3eef928c0a301b35cc58190b75d2f717716147f2`. Godot 4.3 import, main-scene smoke test, required files, then-current gameplay source checks, and source archive upload passed. Source artifact ID `17363564557`, SHA-256 `632f7ef84ad8ab94f32335586682f6a58f93f1826f315150dc1e0b87a8a6e592`. Because this run's head SHA predates the test-only commit, it does not verify the newly added assertions.
+- 🔍 Needs Testing: Android Debug APK workflow #108, run ID `50621211316`, is still in progress at Godot Android export-template installation; APK export and verification have not yet run.
+- ⏳ Pending: owner-signed Release APK remains blocked by the existing malformed Base64 keystore secret previously recorded above.
+- 🔍 Needs Testing: no physical Redmi Android 15 gameplay test has been performed; source checks and headless startup are not a substitute.
