@@ -39,7 +39,7 @@ assert 'next_level_button.text = "Next Level"' in game
 assert "Careful! Try the jump" in game
 assert "func _lose_life(" in game and "GAME OVER!" in game
 assert 'life_label.text = "Lives: 3"' in game
-assert "player.fell_out.connect(_on_player_fell)" in game
+assert 'player.connect("fell_out", Callable(self, "_on_player_fell"))' in game
 assert "signal fell_out" in player and "fell_out.emit()" in player
 assert "tree_color" in game and "ambient_light_color = [" in game
 assert "audio_manager.play_coin()" in game
