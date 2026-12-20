@@ -73,5 +73,11 @@ assert 'package/unique_name="com.pkadventure.game"' in presets
 assert "architectures/arm64-v8a=true" in presets
 assert "func _animate_hero(" in player and "ArmLeft" in game and "ShoeRight" in game
 
+assert "func _make_patrol_enemy(" in game
+assert '"patrol_enemies"' in game
+assert "sin(Time.get_ticks_msec() * 0.0015 + phase)" in game
+assert "total_score += 100" in game
+assert "(+100 bonus)" in game
+
 print("PK Adventure source checks passed.")
 print("Verified project entry scene, player controls, collectible flow, three-stage progression, lives and game-over flow, themed environments, main menu, level selection, finish trigger, replay, and Android export preset.")
