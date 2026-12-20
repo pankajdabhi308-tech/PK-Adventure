@@ -49,6 +49,9 @@ jobs:
           python3 tests/validate_admob_api.py
           python3 tests/validate_android_config.py
 
+      - name: Run Godot startup log audit unit tests
+        run: python3 -m unittest discover -s tests -p 'test_startup_log_audit.py' -v
+
       - name: Create source archive
         run: zip -r pk-adventure-source.zip project.godot scenes scripts README.md
 
