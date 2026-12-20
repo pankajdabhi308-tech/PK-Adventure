@@ -15,7 +15,7 @@ class StartupLogAuditTests(unittest.TestCase):
         self.assertFalse(renderer)
 
     def test_dummy_renderer_messages_are_diagnostic_not_native_crash(self):
-        sample = 'ERROR: Parameter "m" is null.\\n at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)\\nWARNING: ObjectDB instances leaked at exit'
+        sample = 'ERROR: Parameter "m" is null.\n at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)\nWARNING: ObjectDB instances leaked at exit'
         fatal, script, renderer = classify(sample)
         self.assertFalse(fatal)
         self.assertFalse(script)
