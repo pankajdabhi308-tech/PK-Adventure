@@ -214,7 +214,7 @@ func _build_player() -> void:
 	player.name = "PKHero"
 	player.set_script(PlayerScript)
 	player.position = Vector3(0, 1.2, 0)
-	player.fell_out.connect(_on_player_fell)
+	player.connect("fell_out", Callable(self, "_on_player_fell"))
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.42
