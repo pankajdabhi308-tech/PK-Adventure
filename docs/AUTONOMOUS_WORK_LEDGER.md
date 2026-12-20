@@ -309,3 +309,28 @@ Last commit: a3ff3976011801445b2e06cd48cdb2dfab1953f8
   3. Continue a documented v4-compatible UMP privacy-options bridge investigation; do not upgrade plugin/Godot versions without a full compatibility plan.
   4. Add only non-gameplay startup/performance diagnostics that can be validated in CI.
   5. Retry owner-signed release only after the owner securely fixes the existing keystore Base64 secret, retaining the same keystore identity.
+
+
+## New work — 2026-12-20 (repository secret-material guard)
+
+- [x] Added `tests/validate_repository_secrets.py` to scan all Git-tracked files for private-key PEM headers, common GitHub/AWS/OpenAI/OpenRouter token signatures, and forbidden signing/credential file extensions.
+- [x] Added six focused unit tests covering safe secret-name documentation and detection of private key material, GitHub token signature, AWS access key signature, keystore file extension, and OpenRouter key signature.
+- [x] Added `docs/SECURITY_AUDIT.md` describing coverage and limitations; explicitly states the scanner does not inspect GitHub Actions secret values and is not a full secret-scanning service.
+- [x] Wired the secret-material audit and its unit tests into Godot, Android debug and signed-release workflows.
+- [ ] CI validation for the new security guard is pending on the current commit.
+- [ ] New APK/AAB archive validator suite is also pending fresh CI success.
+- [ ] UMP privacy-options API remains unavailable in pinned Godot 4.3 v4.3.1 wrapper; do not upgrade to v5 without Godot 4.5+ migration plan.
+- Gameplay freeze preserved; no gameplay source, scene, level, controls, rewards, enemy, progression or balance edits.
+
+## Current Actions checkpoint
+
+- Main commit before this change: `f75c9d60bd91366f3eecdf14ab8554549007577d`.
+- Godot validation on that commit: `50643577664` success.
+- Android debug run `50643577551`: in progress at Android export template installation; new artifact-validation tests not yet reached.
+- Signed release run `50643577595`: in progress at export template installation when last inspected. Previous run `50643391951` failed at owner signing preflight with `base64: error: invalid input`; no release artifact.
+- Next 5 tasks:
+  1. Verify new APK/AAB archive unit suite in CI and inspect actual artifact file layout.
+  2. Verify the repository secret-material audit passes all three workflows.
+  3. Add a non-gameplay project-footprint/performance baseline report with transparent measurements (no unverified device-performance claims).
+  4. Continue v4-compatible UMP privacy-options/native-bridge feasibility review and tests; keep consent fail-closed.
+  5. Revisit owner-signed release only after the existing keystore Base64 secret is corrected securely, preserving signing identity.
