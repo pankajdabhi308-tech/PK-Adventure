@@ -43,7 +43,8 @@ jobs:
           cp -R /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
 
       - name: Import and validate project
-        run: godot --headless --editor --path . --quit
+        run: godot --headless --editor --path . --quit 2>&1 | tee /tmp/godot-import.log
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-import.log; then cat /tmp/godot-import.log; exit 1; fi
 
       - name: Create CI-only debug signing key
         run: |
