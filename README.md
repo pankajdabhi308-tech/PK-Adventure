@@ -13,9 +13,9 @@ An original offline 3D cartoon platform-adventure game for Android.
 Godot 4.x (GDScript).
 
 ## Development status
-The first playable level is under active development; additional levels, final polish, persistent release signing, and device testing remain future work. The first level currently includes an original cartoon hero, touch and keyboard controls, animated running limbs, five collectible coins, three reset hazards, a finish gate, a timer, pause/resume, replay, and a locally saved best completion time. Original procedurally generated looping background music and a coin-collection sound effect are included without third-party audio files. Godot headless validation and automated gameplay-source checks run on every push, including a headless startup smoke test.
+Three playable stages are now scaffolded with stage-specific color themes, increasing hazard challenges, five collectible coins per stage, level completion and next-stage progression, and locally saved unlocked-stage progress and best completion times. The original cartoon hero includes touch and keyboard controls and animated running limbs. The first stage has three reset hazards; later stages add more hazards. A finish gate, timer, pause/resume, replay, and locally generated background music and coin sound are included. Original procedurally generated looping background music and a coin-collection sound effect are included without third-party audio files. Godot headless validation and automated gameplay-source checks run on every push, including a headless startup smoke test.
 
-An Android debug APK workflow is configured in GitHub Actions. It must complete successfully and produce a downloadable APK artifact before the build is considered ready for device testing. A signed Play Store release build is a separate later step.
+An Android debug APK workflow is configured in GitHub Actions. It must complete successfully and produce a downloadable APK artifact before the build is considered ready for device testing. The current CI artifact is still a debug/testing build. Persistent owner-controlled release signing, full gameplay polish, and physical Android device testing remain before a final release.
 
 ## Copyright
 All game characters, names, art, audio, and level designs are intended to be original. Do not include copied assets from third-party games.
