@@ -161,3 +161,15 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - Next task: integrate a pinned Godot-4.3-compatible AdMob plugin release into the existing project, enable the required Android Gradle export/template and API configuration, add UMP consent gating, and add automated checks for test/production ID separation and rewarded-ad reward-on-earned-callback behavior. Preserve the existing project and both ARM ABIs. Build and verify the debug APK before proceeding to owner-provided AdMob IDs.
 - External technical references: Poing Studios Godot 4.3 setup guide (https://poingstudios.github.io/godot-admob-plugin/4.3/); Google AdMob platform note (https://developers.google.com/admob/other-platforms); Google UMP consent requirements (https://developers.google.com/admob/android/privacy?consent=legacy).
 - ⏳ Pending: owner-signed release remains blocked by malformed existing `PK_ADVENTURE_KEYSTORE_BASE64`; do not replace the owner's key. Physical-device QA and Play Store owner/account/policy actions remain pending.
+
+
+## AdMob integration phase 1 — 2026-12-20
+
+- Implementation commits: `a69fb3e9ab1ebb8d44b8ab2602046168d8b3a711` (AdsManager), `1121dd92c39379ef34c0b48aa6347e2a8a05d405` (pinned dependency installer), `40b7e3f6f138fe7424d559e3018a6569ed8d163d` (AdMob source tests), followed by project/CI configuration commits.
+- Adds a pinned, checksum-verified Poing Studios AdMob plugin dependency installer for Godot 4.3, an Android AdsManager autoload, UMP consent refresh/fail-closed gating, and an optional rewarded test ad that grants +50 score only from the SDK earned-reward callback. The start menu includes a rewarded-ad action and a privacy-options re-open action when a consent form is available.
+- Android export is switched to Gradle so native AdMob AAR dependencies can be included. Export preset is set to minSdk 24 and targetSdk 36; CI installs Android SDK platform/build-tools 36 and checks the exported manifest values.
+- Plugin dependency is pinned to editor release v4.3.1 (SHA-256 `59d005134b5275a317231582e294c7e4ae3e2242aa467459004fcd90285b20b8`) and Android binary v4.3.0 (SHA-256 `b2429ce2f10c06bec55d3de5273eec6942e4129cf64fccf730d865b5e7d0bfb6`). No live AdMob IDs are added; only Google's official rewarded test unit is used.
+- 🔍 Needs Testing: plugin package extraction layout, Godot 4.3 Gradle template compatibility with SDK 36, both-ABI APK export, APK signature and target/min SDK checks. Do not mark integration complete until the workflows prove it.
+- 🔍 Needs Testing: actual UMP form display, rewarded ad playback/reward callback, privacy options, and no-ad fallback on a physical Android device.
+- ⏳ Pending: Banner and interstitial integration; production AdMob App ID/ad units and policy configuration require owner AdMob account setup. Ads are not earning revenue while using test IDs.
+- References: Poing Studios Godot 4.3 setup/rewarded docs; Google UMP Android requirements; Google Play new-app target API 36 requirement effective 2026-08-31.
