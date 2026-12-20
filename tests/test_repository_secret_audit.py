@@ -24,7 +24,7 @@ class RepositorySecretAuditTests(unittest.TestCase):
         self.assertTrue(audit_tracked_files(files))
 
     def test_rejects_aws_access_key_signature(self):
-        files = {"settings.ini": b"access=AKIA1234567890ABCDEF"}
+        files = {"settings.ini": b"access=AKIA" + b"1234567890ABCDEF"}
         self.assertTrue(audit_tracked_files(files))
 
     def test_rejects_keystore_file_extension(self):
