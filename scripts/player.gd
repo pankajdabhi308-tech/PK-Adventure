@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+signal fell_out
+
 @export var move_speed: float = 6.5
 @export var jump_velocity: float = 8.0
 var gravity: float = 20.0
@@ -53,6 +55,7 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < -12.0:
 		global_position = spawn_position
 		velocity = Vector3.ZERO
+		fell_out.emit()
 
 func _animate_hero(delta: float, movement_amount: float) -> void:
 	animation_clock += delta * (9.0 if movement_amount > 0.1 and is_on_floor() else 3.0)
