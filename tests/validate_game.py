@@ -75,6 +75,8 @@ assert "camera.rotation_degrees = Vector3(25, 0, 0)" in game, "Third-person came
 assert "func _unhandled_input(event: InputEvent)" in game, "Touch camera input handler is required"
 assert "event is InputEventScreenDrag" in game and "follow_camera.rotation_degrees.y" in game, "Right-side touchscreen drag must orbit the camera"
 assert "clampf(follow_camera.rotation_degrees.x" in game, "Touch camera pitch must be clamped"
+assert "camera.global_basis.x" in player and "-camera.global_basis.z" in player, "Player movement must follow camera yaw after orbit"
+assert "camera_right.y = 0.0" in player and "camera_forward.y = 0.0" in player, "Camera-relative movement must remain horizontal"
 assert "coin_count < 5" in game
 for action in ("move_left", "move_right", "move_forward", "move_back", "jump"):
     assert f'"{action}"' in player, f"Missing player control: {action}"
