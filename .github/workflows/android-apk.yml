@@ -117,10 +117,23 @@ jobs:
           echo "$BADGING" | grep -F "sdkVersion:'24'"
           echo "$BADGING" | grep -F "targetSdkVersion:'36'"
 
+      - name: Audit merged APK permissions
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions build/PKAdventure-debug.apk | tee build/manifest-permissions.txt
+          python3 tests/validate_apk_permissions.py build/manifest-permissions.txt
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: PKAdventure-debug-apk
           path: build/PKAdventure-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Android permission audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: PKAdventure-android-permission-audit
+          path: build/manifest-permissions.txt
           if-no-files-found: error
           retention-days: 14
