@@ -21,6 +21,9 @@ jobs:
           chmod +x Godot_v4.3-stable_linux.x86_64
           sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
 
+      - name: Install pinned AdMob plugin and Android libraries
+        run: bash scripts/ci/install_admob_plugin.sh
+
       - name: Parse and import project
         run: |
           godot --headless --editor --path . --quit 2>&1 | tee /tmp/godot-import.log
@@ -39,8 +42,10 @@ jobs:
           test -f scripts/player.gd
           grep -q 'run/main_scene="res://scenes/main.tscn"' project.godot
 
-      - name: Run gameplay source checks
-        run: python3 tests/validate_game.py
+      - name: Run gameplay and monetization source checks
+        run: |
+          python3 tests/validate_game.py
+          python3 tests/validate_ads.py
 
       - name: Create source archive
         run: zip -r pk-adventure-source.zip project.godot scenes scripts README.md
