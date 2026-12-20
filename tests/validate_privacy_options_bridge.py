@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 bridge = (ROOT / "scripts/android/PKPrivacyOptionsPlugin.java").read_text(encoding="utf-8")
 patcher = (ROOT / "scripts/ci/configure_android_gradle.py").read_text(encoding="utf-8")
 ads = (ROOT / "scripts/ads_manager.gd").read_text(encoding="utf-8")
+game = (ROOT / "scripts/game.gd").read_text(encoding="utf-8")
 
 required_bridge = (
     "extends GodotPlugin",
@@ -45,6 +46,18 @@ required_ads = (
 )
 for token in required_ads:
     assert token in ads, f"AdsManager missing UMP privacy/withdrawal handling: {token}"
+
+# The user-facing entry point is confined to the pre-game start menu.
+for token in (
+    'privacy_options_button.text = "PRIVACY OPTIONS"',
+    'privacy_options_button.pressed.connect(_on_privacy_options_pressed)',
+    'AdsManager.privacy_options_availability_changed.connect(_on_privacy_options_availability_changed)',
+    '_on_privacy_options_availability_changed(AdsManager.is_privacy_options_required())',
+    'privacy_options_button.visible = OS.get_name() == "Android" and required',
+    'AdsManager.show_privacy_options_form()',
+):
+    assert token in game, f"Start-menu privacy options integration missing: {token}"
+assert "func _add_touch_button(" in game and 'for action in ["move_left", "move_right", "move_forward", "move_back", "jump"]' in game
 
 # Keep the pinned v4.3.1 wrapper contract explicit: do not call missing GDScript APIs.
 assert "UserMessagingPlatform.show_privacy_options_form" not in ads
