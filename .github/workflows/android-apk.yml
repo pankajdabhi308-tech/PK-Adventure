@@ -143,6 +143,22 @@ jobs:
           echo "$BADGING" | grep -F "sdkVersion:'24'"
           echo "$BADGING" | grep -F "targetSdkVersion:'36'"
 
+      - name: Verify native UMP bridge is packaged in final APK
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree build/PKAdventure-debug.apk AndroidManifest.xml | grep -F "org.godotengine.plugin.v2.PKPrivacyOptions"
+          python3 - <<'PY'
+          import zipfile
+          apk = "build/PKAdventure-debug.apk"
+          descriptor = b"Lcom/pkadventure/privacy/PKPrivacyOptionsPlugin;"
+          with zipfile.ZipFile(apk) as archive:
+              dex_files = [name for name in archive.namelist() if name.startswith("classes") and name.endswith(".dex")]
+              if not dex_files:
+                  raise SystemExit("APK contains no DEX files")
+              if not any(descriptor in archive.read(name) for name in dex_files):
+                  raise SystemExit("PKPrivacyOptionsPlugin class is missing from APK DEX files")
+          print("PKPrivacyOptions plugin metadata and compiled DEX class are present in APK.")
+          PY
+
       - name: Audit merged APK permissions
         run: |
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions build/PKAdventure-debug.apk | tee build/manifest-permissions.txt
