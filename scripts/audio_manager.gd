@@ -45,7 +45,7 @@ func _make_music() -> AudioStreamWAV:
 		var note_index := int(frame / (SAMPLE_RATE * note_length))
 		var local_time := float(frame % int(SAMPLE_RATE * note_length)) / SAMPLE_RATE
 		var frequency := notes[min(note_index, notes.size() - 1)]
-		var fade := min(1.0, local_time * 18.0) * (1.0 - local_time / note_length * 0.45)
+		var fade: float = minf(1.0, local_time * 18.0) * (1.0 - local_time / note_length * 0.45)
 		var sample := int(sin(TAU * frequency * local_time) * fade * 1700.0)
 		data.encode_s16(frame * 2, sample)
 	var stream := AudioStreamWAV.new()
@@ -64,7 +64,7 @@ func _make_tone(frequency: float, duration: float, volume: float) -> AudioStream
 	data.resize(frames * 2)
 	for frame in range(frames):
 		var time := float(frame) / SAMPLE_RATE
-		var envelope := (1.0 - float(frame) / frames) * min(1.0, time * 40.0)
+		var envelope: float = (1.0 - float(frame) / frames) * minf(1.0, time * 40.0)
 		var sample := int(sin(TAU * frequency * time) * envelope * volume * 32767.0)
 		data.encode_s16(frame * 2, sample)
 	var stream := AudioStreamWAV.new()
