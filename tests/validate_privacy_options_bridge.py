@@ -24,8 +24,8 @@ for token in required_bridge:
     assert token in bridge, f"Native UMP bridge missing required API/guard: {token}"
 
 required_patcher = (
-    "app/build.gradle",
-    "app/AndroidManifest.xml",
+    'APP_GRADLE = APP_DIR / "build.gradle"',
+    'MANIFEST = APP_DIR / "AndroidManifest.xml"',
     "com.google.android.ump:user-messaging-platform:3.2.0",
     "org.godotengine.plugin.v2.PKPrivacyOptions",
     "java.srcDirs = ['src']",
