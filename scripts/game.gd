@@ -378,8 +378,8 @@ func _build_audio() -> void:
 func _build_camera() -> void:
 	var camera := Camera3D.new()
 	camera.position = Vector3(0, 7, 10)
-	# Negative X rotation tilts the camera down toward the hero and path.
-	camera.rotation_degrees = Vector3(-25, 0, 0)
+	# Positive X rotation tilts the camera down toward the hero and path.
+	camera.rotation_degrees = Vector3(25, 0, 0)
 	camera.current = true
 	player.add_child(camera)
 
