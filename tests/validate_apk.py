@@ -13,6 +13,7 @@ with zipfile.ZipFile(apk) as archive:
 required = {
     "AndroidManifest.xml",
     "lib/arm64-v8a/libgodot_android.so",
+    "lib/armeabi-v7a/libgodot_android.so",
     "assets/project.binary",
     "assets/scenes/main.tscn.remap",
     "assets/scripts/game.gd.remap",
@@ -22,4 +23,4 @@ missing = sorted(required - members)
 assert not missing, f"APK is missing required Android/game files: {missing}"
 
 print(f"APK archive checks passed: {apk} ({apk.stat().st_size} bytes)")
-print("Verified Android manifest, arm64-v8a Godot runtime, project data, main scene, and gameplay scripts.")
+print("Verified Android manifest, arm64-v8a and armeabi-v7a Godot runtimes, project data, main scene, and gameplay scripts.")
