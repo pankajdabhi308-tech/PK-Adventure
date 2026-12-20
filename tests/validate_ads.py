@@ -25,3 +25,7 @@ assert "PLUGIN_SHA256=" in installer and "ANDROID_SHA256=" in installer
 
 print("PK Adventure AdMob/UMP source checks passed.")
 print("Verified pinned dependency checksums, consent fail-closed gate, rewarded test unit, one-time earned-reward grant, privacy form entry point, and persisted score reward.")
+
+patcher = (ROOT / "scripts/ci/configure_android_gradle.py").read_text(encoding="utf-8")
+assert "compileSdk" in patcher and "36" in patcher
+assert "targetSdk" in patcher and "buildTools" in patcher
