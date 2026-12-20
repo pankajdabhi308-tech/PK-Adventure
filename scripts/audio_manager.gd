@@ -11,6 +11,21 @@ func _ready() -> void:
 	add_child(music_player)
 	music_player.play()
 
+
+func play_jump() -> void:
+	_play_effect(520.0, 0.12, -7.0)
+
+func play_hazard() -> void:
+	_play_effect(180.0, 0.22, -8.0)
+
+func _play_effect(frequency: float, duration: float, volume_db: float) -> void:
+	var player := AudioStreamPlayer.new()
+	player.volume_db = volume_db
+	player.stream = _make_tone(frequency, duration, 0.28)
+	add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+
 func play_coin() -> void:
 	var player := AudioStreamPlayer.new()
 	player.name = "CoinSound"
