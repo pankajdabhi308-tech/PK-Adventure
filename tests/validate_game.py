@@ -25,12 +25,14 @@ assert 'run/main_scene="res://scenes/main.tscn"' in project
 assert 'res://scripts/game.gd' in scene
 for marker in (
     "_build_world()", "_build_player()", "_build_camera()", "_build_hud()",
-    "_make_coin(", "_on_coin_body_entered(", "_make_finish_trigger()",
+    "_make_coin(", "_on_coin_body_entered(", "_make_hazard(", "_on_hazard_body_entered(", "_make_finish_trigger()",
     "_on_finish_body_entered(", "_restart_level(", "_toggle_pause(",
 ):
     assert marker in game, f"Missing gameplay component: {marker}"
 assert '"collectible_coins"' in game
 assert "AudioManagerScript" in game and "_build_audio()" in game
+assert game.count("_make_hazard(Vector3(") == 3, "Expected three visible hazard challenges"
+assert "Careful! Try the jump" in game
 assert "audio_manager.play_coin()" in game
 assert "AudioStreamWAV.LOOP_FORWARD" in (ROOT / "scripts/audio_manager.gd").read_text(encoding="utf-8")
 assert "elapsed_seconds" in game and "Time: %02d:%02d" in game
@@ -47,6 +49,7 @@ for action in ("move_left", "move_right", "move_forward", "move_back", "jump"):
 assert 'name="Android"' in presets
 assert 'package/unique_name="com.pkadventure.game"' in presets
 assert "architectures/arm64-v8a=true" in presets
+assert "func _animate_hero(" in player and "ArmLeft" in game and "ShoeRight" in game
 
 print("PK Adventure source checks passed.")
 print("Verified project entry scene, player controls, collectible flow, finish trigger, replay, and Android export preset.")
