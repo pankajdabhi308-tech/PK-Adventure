@@ -48,6 +48,9 @@ assert 'life_label.text = "Lives: 3"' in game
 assert 'player.connect("fell_out", Callable(self, "_on_player_fell"))' in game
 assert "signal fell_out" in player and "fell_out.emit()" in player
 assert "tree_color" in game and "ambient_light_color = [" in game
+assert "func _make_mountain(" in game and game.count("_make_mountain(Vector3(") >= 4
+assert 'mountain.name = "DistantMountain"' in game and "mountain_mesh.bottom_radius = radius" in game
+assert "summit_mesh.bottom_radius = radius * 0.28" in game, "Mountain summit detail must be present"
 assert "audio_manager.play_coin()" in game
 assert "audio_manager.play_jump()" in game
 assert "signal jump_started" in player and "jump_started.emit()" in player
