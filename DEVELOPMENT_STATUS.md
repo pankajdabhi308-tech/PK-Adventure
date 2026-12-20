@@ -3,41 +3,38 @@
 Last inspected: 2026-12-20
 Repository: https://github.com/pankajdabhi308-tech/PK-Adventure
 Branch: main
-Latest status commit: c22e1b4747e4c3d3b1a626452c83a941ae041357
 
-## Verified complete
-- Godot 4.3 validation run #92 (50592268457) succeeded on source commit 5bb6cf766668c3be00822e380c1bc45138e63277.
-- Android Debug APK run #87 (50592268392) succeeded on the same source commit.
-- Debug APK export, APK archive/package/signature checks and artifact upload passed.
-- Debug artifact: PKAdventure-debug-apk, artifact ID 17351779802, size 23,916,670 bytes, SHA-256 55bc4d8ec5040184fa1df49c2de709b44318df51953242c7c8f75fa2fd0e308c.
-- Package ID com.pkadventure.game; versionName 1.0.0; versionCode 1.
-- Latest Godot validation after status commit also passed: run #93, ID 50593049941.
+## Latest verified source and CI
+- Latest inspected source commit: f8cd3aea3ac9584f0f2019fd1240cf3c7fa95484.
+- Godot validation run #94, ID 50593390518: ✅ success on that commit. Steps passed: Godot import, game-scene smoke test, required-file checks, gameplay-source checks, source archive creation and upload.
+- Android APK build run #89, ID 50593390231: ✅ success on that commit. All 13 substantive steps passed, including project import, game-scene smoke test, Android export, APK archive/package/signature checks and artifact upload.
+- Latest Debug APK artifact: PKAdventure-debug-apk, artifact ID 17352254197, 23,916,661 bytes, SHA-256 59eb897f0b9c302e2ebdb0b879a71ce2d0db92f19b6f95043cb3e24e8b09eec8. Artifact expires 2027-01-03.
+- Package ID: com.pkadventure.game; versionName 1.0.0; versionCode 1.
+- The project currently contains the Godot project, main scene, game/player/audio scripts, validation scripts, Android export preset, workflows, README and this status file.
 
-## Latest owner-signed Release attempt
-- Release workflow run #4, ID 50593177683, was triggered manually on main at commit c22e1b4747e4c3d3b1a626452c83a941ae041357.
-- ❌ Failed at "Configure owner release signing" before Godot project validation or APK export.
-- Exact non-secret diagnostic: `base64: error: invalid input` while decoding secret PK_ADVENTURE_KEYSTORE_BASE64.
-- The three secret variables were present (the workflow passed the non-empty checks), but the Base64 content is malformed or contains non-Base64 data. GitHub masks secret values; their contents cannot be read back. No APK artifact was produced.
-- Do not bypass decoding errors, ignore invalid Base64 characters, generate a replacement key, or substitute a debug key. Any of those could destroy signing identity or create an unusable update path.
+## Release signing gate
+- Latest owner-signed Release workflow run #4, ID 50593177683, failed at step "Configure owner release signing", before import/export.
+- Exact non-secret diagnostic: `base64: error: invalid input` while decoding `PK_ADVENTURE_KEYSTORE_BASE64`.
+- All three required secrets were present (non-empty checks passed), but the Base64 value is malformed or contains non-Base64 data. GitHub does not allow reading secret values back.
+- The workflow already strips whitespace and line breaks before strict Base64 decoding. Do not use ignore-garbage, do not bypass decoding validation, and do not generate or substitute a new signing key.
+- Required secret names: `PK_ADVENTURE_KEYSTORE_BASE64`, `PK_ADVENTURE_KEYSTORE_PASSWORD`, `PK_ADVENTURE_KEY_ALIAS`.
+- Preserve the original owner JKS and its signing identity.
 
-## Release signing
-- Preserve the owner's original JKS keystore.
-- Required secret names: PK_ADVENTURE_KEYSTORE_BASE64, PK_ADVENTURE_KEYSTORE_PASSWORD, PK_ADVENTURE_KEY_ALIAS.
-- The next valid attempt must decode the original JKS, pass keytool JKS+alias validation, export the Release APK, verify APK archive/package, and verify the signer certificate with apksigner.
+## Game / QA status
+- ✅ Verified Complete: Godot 4.3 headless import/validation and main-scene smoke test in CI.
+- ✅ Verified Complete: automated source checks for current three-stage progression, player controls, coins, hazards, patrol enemies, lives/game-over, pause, save-progress markers, audio hooks and Android export preset.
+- 🔍 Needs Testing: actual gameplay feel, visual quality, mobile touch ergonomics, camera feel, frame rate, audio and stability on physical Redmi Android 15.
+- 🔍 Needs Testing: current source checks are static/source-level checks plus headless startup; they do not prove every gameplay feature behaves correctly on a phone.
 
-## Pending / needs testing
-- ⏳ Correct PK_ADVENTURE_KEYSTORE_BASE64 using the complete Base64 encoding of the original JKS keystore, without line breaks or extra text; keep the password and alias secrets unchanged unless their own validation later fails.
-- ⏳ Rerun the signed Release workflow after the Base64 secret is corrected.
-- ⏳ Verify the signed Release APK artifact and certificate.
-- 🔍 Physical Redmi Android 15 testing: installation, startup, touch controls, camera, levels, missions, pause/restart, sound, save progress, performance and stability.
-- ⏳ Compare the Release signer certificate with any previously installed owner-signed version before treating it as an update.
+## Pending
+- ⏳ Correct the existing GitHub secret `PK_ADVENTURE_KEYSTORE_BASE64` using the complete Base64 encoding of the original JKS file. Keep password and alias unchanged unless their own checks fail. Do not send any secret material in chat.
+- ⏳ Rerun signed Release workflow after the secret correction.
+- ⏳ Verify release APK ZIP integrity, package ID, apksigner certificate and artifact.
+- ⏳ Install and test the signed APK on Redmi Android 15; compare signer certificate with any prior installed owner-signed build before update installation.
+- ⏳ Prepare Play Store listing, privacy/data-safety declarations, screenshots, app bundle/release requirements and owner legal/account approvals. No Play Store publication or revenue is claimed.
 
-## Failed / diagnosed
-- Release run #4 (50593177683): Base64 decoder rejected PK_ADVENTURE_KEYSTORE_BASE64. The failure is confirmed from the job log. No APK was exported.
-- Earlier Release run #3 (50584820834) also failed in the signing setup, before current whitespace hardening.
-
-## Owner action (only because the original signing secret is private and unreadable to the assistant)
-The original JKS must be re-encoded as valid Base64 and replace the value of the existing GitHub Actions secret PK_ADVENTURE_KEYSTORE_BASE64. Never send the keystore, password, alias, or Base64 text in chat. After this single correction, the assistant can rerun and verify the pipeline if repository Actions write permission is available; otherwise the owner must trigger the workflow.
+## Owner action boundary
+The assistant cannot inspect or repair the contents of a private GitHub Actions secret because GitHub never returns secret values. The only blocked owner action is to replace the malformed value of the existing `PK_ADVENTURE_KEYSTORE_BASE64` secret with a valid Base64 encoding of the original JKS. Never share the keystore, password, alias or Base64 text in chat. Once corrected, the existing workflow can validate it and the assistant can verify the build if Actions execution permissions are available.
 
 ## Honest release gate
-Debug APK success is not Release APK success. Do not claim a signed Release APK, final release readiness, or Redmi compatibility until original-key signing, APK verification, and physical-device testing pass.
+A successful Debug APK is not a signed Release APK. Do not claim final release readiness, Play Store readiness, device compatibility or income until the corresponding real verification is complete.
