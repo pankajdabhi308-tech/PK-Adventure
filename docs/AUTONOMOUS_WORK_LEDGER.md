@@ -365,3 +365,14 @@ Last commit: a3ff3976011801445b2e06cd48cdb2dfab1953f8
 - [x] Commit `7a48de87a4696fd66ff1febaf7e16fd6e167e26a` split the short OpenRouter fixture, but follow-up inspection found the >2 MB fixture still contained the complete signature as a contiguous literal. This is corrected in the next commit; prior commit is not treated as validated.
 - [ ] Re-run the security scanner and seven unit tests through GitHub Actions after the complete fixture split.
 - Godot run `50644218972` and Android debug run `50644218987` failed in the source-check step; Android APK export did not occur. Release run `50644218983` failed at existing owner keystore Base64 decoding.
+
+
+## CI diagnosis and correction — 2026-12-20
+
+- [x] Inspected Godot validation run `50644424162` log. Six permission tests passed; tracked repository scan passed for 37 files; six other secret-audit tests passed. The seventh large-file test failed because its token-like value immediately followed an `x` word character, so the scanner's intentional leading word-boundary did not recognize the token. This is a test-fixture boundary issue, not evidence of scanner truncation.
+- [x] Corrected the fixture by adding a delimiter space before the runtime-constructed signature. No scanner rule was weakened and no production/gameplay files were changed.
+- [ ] New CI must verify the corrected seven-test suite; do not mark it passed until Actions confirms.
+- [ ] Android debug run `50644424149` was still installing Android SDK when inspected; release run `50644424106` was still installing export templates. Artifact outcome pending.
+- [ ] Existing owner release signing remains blocked by malformed Base64 keystore secret, previously confirmed; preserve current signing identity.
+- Gameplay freeze preserved.
+- Main commit before correction: `3286b4a33fffc923d921a67ab858d736ab288b27`.
