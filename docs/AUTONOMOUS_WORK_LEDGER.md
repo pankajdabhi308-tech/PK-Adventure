@@ -200,3 +200,30 @@ Last commit: a3ff3976011801445b2e06cd48cdb2dfab1953f8
 3. Review privacy/age/ads declarations against the actual final SDK and data behavior; keep owner-supplied declarations pending.
 4. Continue non-gameplay AdMob/UMP source and lifecycle audit; device runtime remains pending.
 5. Retry owner-signed APK/AAB only after existing signing secrets are valid; retain the same signing identity.
+
+
+## Verified progress — 2026-12-20 (Play checklist validator correction)
+
+- [x] Investigated failed Godot run `50642454739` and Android APK run `50642454700` on commit `d88e5c2786398ccde351d93a5d4a076f0d2e9e8f`. Both reached the new Play Store checklist validator and failed because its broad substring check incorrectly treated the checklist's explicit "not ... ready to publish" disclaimer as an affirmative readiness claim. The preceding Android configuration and AdMob API checks passed.
+- [x] Corrected `tests/validate_play_store_checklist.py` to reject only standalone affirmative approval/readiness declarations, allowing explanatory negative disclaimers. Commit: `f0f9fa0e55aed83e58546c6b0577a5ceff6135f1`.
+- [x] Added regression assertions proving that an explicit "not ready to publish" disclaimer is allowed while a standalone "Status: ready to publish" declaration is rejected. Commit: `d1acd08dd2dc97b4f44638bbcb4fe7cd395125ce`.
+- [x] Inspected owner-release run `50642454825`: signing preflight still fails because existing `PK_ADVENTURE_KEYSTORE_BASE64` is invalid Base64. No secret value was exposed and no signing identity was changed.
+- [ ] Validation of the corrected validator is pending on latest commit `d1acd08dd2dc97b4f44638bbcb4fe7cd395125ce`: Godot run `50642622795`, Android debug run `50642622683`, owner release run `50642622847`. They were queued/pending at ledger update time. Runs on intermediate commit `f0f9fa0e55aed83e58546c6b0577a5ceff6135f1` were still in progress and may be superseded; do not count them as final proof.
+- [ ] The previous Godot/Android failures on `d88e5c...` are recorded as failed validation attempts, not successful builds. Release run `50642454825` is blocked by signing preflight; no signed APK/AAB was produced.
+- Godot dummy-renderer `mesh_get_surface_count` diagnostics and ObjectDB exit warning remain visible during headless smoke test; current startup audit classifies these as warnings requiring device investigation, not confirmed gameplay defects.
+- No gameplay files or gameplay behavior were changed.
+
+## Current GitHub Actions status
+
+- Main branch latest commit: `d1acd08dd2dc97b4f44638bbcb4fe7cd395125ce`.
+- Latest queued validation: Godot `50642622795`; Android debug `50642622683`; owner release `50642622847`.
+- Last successful validation remains Godot `50640237829` and Android APK `50640237888` on commit `7e1e75a71fa96ee41e90a9a9444d27912f95d5b5`; this is older than the latest checklist changes.
+- Latest owner release attempt failed before export due to malformed existing Base64 signing secret; release APK/AAB remains unavailable.
+
+## Next 5 Tasks
+
+1. Inspect the three latest Actions runs on `d1acd08dd2dc97b4f44638bbcb4fe7cd395125ce`; verify checklist validator and regression guards pass.
+2. If Godot and Android debug workflows pass, inspect the newly produced APK and permission-audit artifacts for that exact commit.
+3. Continue non-gameplay startup diagnostics review; classify dummy-renderer/ObjectDB messages without changing scenes or gameplay.
+4. Continue source-only AdMob/UMP lifecycle and privacy-compliance review; physical-device verification remains pending.
+5. Resume owner-signed APK/AAB workflow only after the owner securely corrects the existing keystore Base64 secret; never create or substitute a signing key.
