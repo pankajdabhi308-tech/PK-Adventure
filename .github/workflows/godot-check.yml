@@ -46,6 +46,7 @@ jobs:
         run: |
           python3 tests/validate_game.py
           python3 tests/validate_ads.py
+          python3 tests/validate_android_config.py
 
       - name: Create source archive
         run: zip -r pk-adventure-source.zip project.godot scenes scripts README.md
