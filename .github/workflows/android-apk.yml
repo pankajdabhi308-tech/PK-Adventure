@@ -26,7 +26,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools platforms;android-34 build-tools;34.0.0
+          packages: platform-tools platforms;android-36 build-tools;36.0.0
 
       - name: Install Godot 4.3
         run: |
@@ -41,6 +41,9 @@ jobs:
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
           unzip -q Godot_v4.3-stable_export_templates.tpz -d /tmp/godot-templates
           cp -R /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+
+      - name: Install pinned AdMob plugin and Android libraries
+        run: bash scripts/ci/install_admob_plugin.sh
 
       - name: Import and validate project
         run: |
@@ -76,15 +79,18 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
-          godot --headless --verbose --path . --export-debug "Android" build/PKAdventure-debug.apk
+          godot --headless --verbose --path . --install-android-build-template --export-debug "Android" build/PKAdventure-debug.apk
           test -s build/PKAdventure-debug.apk
           file build/PKAdventure-debug.apk
 
       - name: Verify APK archive, package and signature
         run: |
           python3 tests/validate_apk.py build/PKAdventure-debug.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/PKAdventure-debug.apk
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/PKAdventure-debug.apk | grep -F "package: name='com.pkadventure.game'"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs build/PKAdventure-debug.apk
+          BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging build/PKAdventure-debug.apk)"
+          echo "$BADGING" | grep -F "package: name='com.pkadventure.game'"
+          echo "$BADGING" | grep -F "sdkVersion:'24'"
+          echo "$BADGING" | grep -F "targetSdkVersion:'36'"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
