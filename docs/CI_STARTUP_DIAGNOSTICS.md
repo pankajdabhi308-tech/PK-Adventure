@@ -37,3 +37,12 @@ Added `tests/validate_godot_startup_log.py` and `tests/test_startup_log_audit.py
 
 - Local unit tests: 4 passed (native signal 11, script parse error, dummy renderer classification, clean log).
 - Gameplay Freeze maintained. No scenes, hero movement, controls, levels, rewards, enemies, obstacles, lives, progression, or gameplay UI changed.
+
+
+## CI isolation update — 2026-12-20
+
+- The first enforced audit on commit `0fe560cfd026a5b5f85c45f8e0a11f7eb72fc8c0` correctly failed both Godot run `50640034981` and Android run `50640035019` at the actual-log audit step. This is expected evidence that the native signal-11 marker is no longer hidden; APK export did not run and no APK artifact was produced.
+- Added `scripts/ci/run_headless_import.sh`. It temporarily disables only the AdMob editor-plugin activation in `project.godot` for the headless editor import, runs Godot with shell `pipefail`, and restores the original project file through an EXIT trap. The plugin files, Android libraries, export preset and gameplay files are not removed or altered.
+- Both `godot-check.yml` and `android-apk.yml` now use that isolated import helper, assert that the AdMob editor plugin setting has been restored, and enable `pipefail` for the scene smoke-test pipeline. This is a CI workaround for the observed editor-plugin startup path, **not proof that the upstream plugin crash is fixed**. The editor plugin remains enabled for Android export; Android runtime and ad behavior still require validation.
+- Commits: `d495ae437c1a6d325d232a28841c4f60cb13a3b0`, `698a48a2fe882519434cbe7d30c5075f8121703c`, `0443f751132894c5301cc146ce5727880a87a594`.
+- New validation runs on the latest commit `0443f751132894c5301cc146ce5727880a87a594`: Godot `50640196203` and Android `50640196202` were queued at last review. No success or APK artifact is claimed yet.
