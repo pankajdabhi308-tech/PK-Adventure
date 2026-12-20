@@ -334,3 +334,17 @@ Last commit: a3ff3976011801445b2e06cd48cdb2dfab1953f8
   3. Add a non-gameplay project-footprint/performance baseline report with transparent measurements (no unverified device-performance claims).
   4. Continue v4-compatible UMP privacy-options/native-bridge feasibility review and tests; keep consent fail-closed.
   5. Revisit owner-signed release only after the existing keystore Base64 secret is corrected securely, preserving signing identity.
+
+
+## Follow-up — 2026-12-20 (secret-audit regression test correction)
+
+- [x] Inspected exact CI logs for commit 206c008a0e74af407edd1e0041aeb3b5ec559a67. Godot import, scene smoke test, AdMob/API checks, Android config, Play checklist, six permission tests, repository scan (37 tracked files), and six original secret-audit tests passed.
+- [x] Identified the new >2 MB regression test used an AWS-like value that did not match the scanner pattern. Replaced the fixture with a valid OpenRouter signature beyond the 2 MB boundary; scanner implementation remains unchanged.
+- [ ] Re-run CI for corrected test; do not count the failed seven-test suite as passed.
+- [ ] Godot run 50644044279 failed only at test_scans_credentials_after_two_megabytes; Android APK run 50644044313 reached the same source-check failure, so APK export was skipped. Owner release run 50644044299 failed at Configure owner release signing due malformed existing Base64 secret; no release artifact.
+- [ ] APK/AAB archive tests are not proven by this run because the workflow stopped earlier in the same test step.
+- Gameplay remains frozen; no gameplay files changed.
+
+## Current checkpoint
+- Main commit: 206c008a0e74af407edd1e0041aeb3b5ec559a67.
+- Next: verify corrected secret-audit test; verify APK/AAB tests; inspect next debug APK and permission artifact; continue performance/startup and UMP compatibility work; retry signing only after owner securely corrects the existing keystore Base64 secret.
