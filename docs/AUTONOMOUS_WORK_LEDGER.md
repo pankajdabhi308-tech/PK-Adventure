@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-20
 Branch: main
-Last commit: 2086f7c0f8d63a286e15d129a9acdaa7692a6311
+Last commit: 3be93af2f431a7dca0d995b784d6a8948b95b6fa
 
 ## Completed Tasks (evidence)
 
@@ -99,3 +99,28 @@ Last commit: 2086f7c0f8d63a286e15d129a9acdaa7692a6311
 3. Classify dummy-renderer mesh/ObjectDB diagnostics and establish whether they are headless-only.
 4. Confirm Android APK export, signature, merged permission audit and artifact upload after startup is clean.
 5. Verify UMP privacy-options support and complete owner-signed AAB only after owner configures signing secrets.
+
+
+## New work — 2026-12-20 (headless import isolation)
+
+- [x] Added `scripts/ci/run_headless_import.sh`: temporarily disables only the AdMob editor-plugin activation during Godot headless editor import, uses `pipefail`, and restores `project.godot` with an EXIT trap. Commit `d495ae437c1a6d325d232a28841c4f60cb13a3b0`.
+- [x] Updated the Godot validation workflow to use the isolated import helper and verify the AdMob plugin setting is restored before continuing. Commit `698a48a2fe882519434cbe7d30c5075f8121703c`.
+- [x] Updated the Android APK workflow with the same safe import isolation and strict smoke-test pipeline handling. Commit `0443f751132894c5301cc146ce5727880a87a594`.
+- [x] Confirmed the enforced audit on prior commit `0fe560cfd026a5b5f85c45f8e0a11f7eb72fc8c0` correctly failed both workflows at the native signal-11 audit step: Godot run `50640034981`, Android run `50640035019`. No APK artifact was created from that failing run.
+- [ ] Latest post-isolation CI validation is pending: Godot run `50640196203`, Android run `50640196202` (latest observed status: queued). The upstream editor plugin crash is isolated from the CI import path, not yet proven fixed; Android export/runtime still need validation.
+
+## Updated Current GitHub Actions Status
+
+- Latest commit before this ledger update: `3be93af2f431a7dca0d995b784d6a8948b95b6fa`.
+- Latest Godot run `50640196203`: queued at last check.
+- Latest Android run `50640196202`: queued at last check.
+- Previous run pair `50640034981` / `50640035019`: failed at the new native-crash audit, as designed; no APK artifact.
+- Dummy-renderer diagnostics remain unclassified beyond headless renderer/exit warnings. No gameplay scene changes made.
+
+## Next 5 Tasks
+
+1. Check queued post-isolation Godot and Android runs; inspect actual job conclusions.
+2. If import passes, inspect scene smoke logs and determine whether dummy-renderer/ObjectDB messages are headless-only.
+3. Confirm Android Gradle template installation and debug APK export now proceed with the AdMob plugin restored.
+4. Validate the resulting APK archive, package, signature, merged permissions and uploaded artifacts.
+5. Continue owner-signed AAB preparation only after required owner signing secrets are configured; keep gameplay frozen pending Redmi testing.
