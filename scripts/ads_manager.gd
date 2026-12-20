@@ -1,5 +1,7 @@
 extends Node
 
+signal privacy_options_availability_changed(required: bool)
+signal privacy_options_form_dismissed(success: bool, error_message: String)
 signal rewarded_ad_loaded
 signal rewarded_ad_failed(message: String)
 signal reward_earned(points: int)
@@ -12,6 +14,10 @@ const TEST_INTERSTITIAL_AD_UNIT_ID := "ca-app-pub-3940256099942544/1033173712"
 const REWARD_POINTS := 50
 
 var _consent_ready: bool = false
+var _consent_info_updated: bool = false
+var _privacy_options_plugin: Object
+var _privacy_form_showing: bool = false
+var _ads_initialized: bool = false
 var _rewarded_ad: RewardedAd
 var _reward_claimed_this_show: bool = false
 var _rewarded_showing: bool = false
@@ -29,6 +35,12 @@ func _ready() -> void:
 		push_warning("PK Adventure: AdMob native plugin is not installed; ads remain disabled.")
 		rewarded_ad_failed.emit("AdMob plugin unavailable")
 		return
+	if Engine.has_singleton("PKPrivacyOptions"):
+		_privacy_options_plugin = Engine.get_singleton("PKPrivacyOptions")
+		if _privacy_options_plugin.has_signal("privacy_options_form_dismissed"):
+			_privacy_options_plugin.connect("privacy_options_form_dismissed", _on_privacy_options_form_dismissed)
+	else:
+		push_warning("PK Adventure: UMP privacy bridge unavailable; ad requests remain disabled.")
 	_full_screen_callback.on_ad_dismissed_full_screen_content = _on_rewarded_dismissed
 	_full_screen_callback.on_ad_failed_to_show_full_screen_content = _on_rewarded_failed_to_show
 	_begin_consent_flow()
@@ -51,6 +63,8 @@ func _begin_consent_flow() -> void:
 	)
 
 func _on_consent_update_success() -> void:
+	_consent_info_updated = true
+	privacy_options_availability_changed.emit(is_privacy_options_required())
 	var consent_info = UserMessagingPlatform.consent_information
 	if (
 		consent_info.get_is_consent_form_available()
@@ -64,6 +78,8 @@ func _on_consent_update_success() -> void:
 	_complete_consent_flow()
 
 func _on_consent_update_failure(error: FormError) -> void:
+	_consent_info_updated = false
+	privacy_options_availability_changed.emit(false)
 	push_warning("PK Adventure: UMP consent update failed: %s" % error.message)
 	# Fail closed: do not request ads when the current consent state is unknown.
 
@@ -86,19 +102,66 @@ func _on_consent_form_load_failed(error: FormError) -> void:
 	# Fail closed if a required consent form cannot be presented.
 
 func _complete_consent_flow() -> void:
-	var status = UserMessagingPlatform.consent_information.get_consent_status()
-	var allowed := (
-		status == ConsentInformation.ConsentStatus.OBTAINED
-		or status == ConsentInformation.ConsentStatus.NOT_REQUIRED
-	)
-	if not allowed:
-		push_warning("PK Adventure: consent is not resolved; ad requests are disabled.")
+	if not can_request_ads():
+		_consent_ready = false
+		push_warning("PK Adventure: UMP canRequestAds() is false; ad requests are disabled.")
 		return
 	_consent_ready = true
-	MobileAds.initialize()
+	if not _ads_initialized:
+		MobileAds.initialize()
+		_ads_initialized = true
 	_load_rewarded_ad()
 	_load_banner_ad()
 	_load_interstitial_ad()
+
+
+func is_privacy_options_required() -> bool:
+	if not _consent_info_updated or not is_instance_valid(_privacy_options_plugin):
+		return false
+	return _privacy_options_plugin.get_privacy_options_requirement_status() == 2
+
+
+func can_request_ads() -> bool:
+	return (
+		_consent_info_updated
+		and is_instance_valid(_privacy_options_plugin)
+		and _privacy_options_plugin.can_request_ads()
+	)
+
+
+# Connect a visible Settings/privacy entry point to this method. It is intentionally
+# not placed over gameplay controls while Owner Redmi testing remains pending.
+func show_privacy_options_form() -> bool:
+	if _privacy_form_showing or not is_privacy_options_required():
+		return false
+	_privacy_form_showing = true
+	_privacy_options_plugin.show_privacy_options_form()
+	return true
+
+
+func _on_privacy_options_form_dismissed(
+		success: bool,
+		error_message: String,
+		ads_allowed: bool,
+		privacy_status: int
+	) -> void:
+	_privacy_form_showing = false
+	_consent_ready = ads_allowed
+	privacy_options_availability_changed.emit(privacy_status == 2)
+	privacy_options_form_dismissed.emit(success, error_message)
+	if not ads_allowed:
+		_disable_ads_after_consent_change()
+		return
+	_complete_consent_flow()
+
+
+func _disable_ads_after_consent_change() -> void:
+	_consent_ready = false
+	if is_instance_valid(_banner_ad):
+		_banner_ad.destroy()
+		_banner_ad = null
+	_release_rewarded_ad()
+	_release_interstitial_ad()
 
 func is_rewarded_ad_ready() -> bool:
 	return is_instance_valid(_rewarded_ad) and not _rewarded_showing
