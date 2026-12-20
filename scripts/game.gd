@@ -20,6 +20,7 @@ var level_label: Label
 var next_level_button: Button
 var life_label: Label
 var lives_remaining: int = 3
+var level_select: OptionButton
 
 func _ready() -> void:
 	_load_progress()
@@ -347,6 +348,12 @@ func _build_hud() -> void:
 	timer_label = Label.new()
 	timer_label.text = "Time: 00:00"
 	column.add_child(timer_label)
+	level_select = OptionButton.new()
+	for stage in range(1, unlocked_level + 1):
+		level_select.add_item("Select Level %d" % stage, stage)
+	level_select.select(clampi(current_level - 1, 0, level_select.item_count - 1))
+	level_select.item_selected.connect(_on_level_selected)
+	column.add_child(level_select)
 	best_label = Label.new()
 	best_label.text = _best_time_text()
 	column.add_child(best_label)
@@ -451,7 +458,7 @@ func _load_progress() -> void:
 	var save := ConfigFile.new()
 	if save.load("user://pk_adventure_progress.cfg") == OK:
 		unlocked_level = clampi(int(save.get_value("progress", "unlocked_level", 1)), 1, 3)
-	current_level = unlocked_level
+	current_level = clampi(int(save.get_value("progress", "selected_level", 1)), 1, unlocked_level)
 
 func _load_best_time() -> void:
 	var save := ConfigFile.new()
@@ -476,6 +483,19 @@ func _toggle_pause() -> void:
 	get_tree().paused = should_pause
 	pause_button.text = "Resume" if should_pause else "Pause"
 
+func _on_level_selected(index: int) -> void:
+	var selected_stage := level_select.get_item_id(index)
+	if selected_stage < 1 or selected_stage > unlocked_level:
+		return
+	var save := ConfigFile.new()
+	if save.load("user://pk_adventure_progress.cfg") != OK:
+		save = ConfigFile.new()
+	save.set_value("progress", "unlocked_level", unlocked_level)
+	save.set_value("progress", "selected_level", selected_stage)
+	save.save("user://pk_adventure_progress.cfg")
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
 func _next_level() -> void:
 	if current_level >= 3:
 		return
@@ -484,6 +504,7 @@ func _next_level() -> void:
 	if save.load("user://pk_adventure_progress.cfg") != OK:
 		save = ConfigFile.new()
 	save.set_value("progress", "unlocked_level", unlocked_level)
+	save.set_value("progress", "selected_level", current_level + 1)
 	save.save("user://pk_adventure_progress.cfg")
 	get_tree().paused = false
 	get_tree().reload_current_scene()
