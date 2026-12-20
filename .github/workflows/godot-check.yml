@@ -26,11 +26,15 @@ jobs:
 
       - name: Parse and import project
         run: |
-          godot --headless --editor --path . --quit 2>&1 | tee /tmp/godot-import.log
+          bash scripts/ci/run_headless_import.sh
           if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-import.log; then cat /tmp/godot-import.log; exit 1; fi
+          # The helper restores project.godot; assert the AdMob editor plugin
+          # remains enabled for runtime/export integration and subsequent checks.
+          grep -Fq 'enabled=PackedStringArray("res://addons/admob/plugin.cfg")' project.godot
 
       - name: Run game scene smoke test
         run: |
+          set -o pipefail
           godot --headless --path . --quit-after 5 2>&1 | tee /tmp/godot-smoke.log
           if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-smoke.log; then cat /tmp/godot-smoke.log; exit 1; fi
 
