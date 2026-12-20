@@ -29,3 +29,8 @@ print("Verified pinned dependency checksums, consent fail-closed gate, rewarded 
 patcher = (ROOT / "scripts/ci/configure_android_gradle.py").read_text(encoding="utf-8")
 assert "compileSdk" in patcher and "36" in patcher
 assert "targetSdk" in patcher and "buildTools" in patcher
+
+assert "func can_show_privacy_options() -> bool:" in ads
+assert "get_privacy_options_requirement_status()" in ads
+assert "UserMessagingPlatform.show_privacy_options_form(_on_privacy_options_dismissed)" in ads
+assert "func show_privacy_options() -> bool:" in ads
