@@ -87,7 +87,7 @@ public final class PKPrivacyOptionsPlugin extends GodotPlugin {
      */
     @UsedByGodot
     public void show_privacy_options_form() {
-        runOnHostThread(() -> {
+        runOnUiThread(() -> {
             Activity activity = getActivity();
             ConsentInformation information = getConsentInformation(activity);
             if (information == null) {
