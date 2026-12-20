@@ -22,10 +22,12 @@ jobs:
           sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
 
       - name: Parse and import project
-        run: godot --headless --editor --path . --quit
+        run: godot --headless --editor --path . --quit 2>&1 | tee /tmp/godot-import.log
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-import.log; then cat /tmp/godot-import.log; exit 1; fi
 
       - name: Run game scene smoke test
-        run: godot --headless --path . --quit-after 5
+        run: godot --headless --path . --quit-after 5 2>&1 | tee /tmp/godot-smoke.log
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-smoke.log; then cat /tmp/godot-smoke.log; exit 1; fi
 
       - name: Verify required project files
         run: |
