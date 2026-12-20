@@ -68,6 +68,7 @@ jobs:
           python3 tests/validate_android_config.py
           python3 tests/validate_ads.py
           python3 tests/validate_admob_api.py
+          python3 tests/validate_privacy_options_bridge.py
           python3 tests/validate_play_store_checklist.py
           python3 -m unittest discover -s tests -p 'test_android_permission_policy.py' -v
           python3 -m unittest discover -s tests -p 'test_android_artifact_validation.py' -v
@@ -119,6 +120,9 @@ jobs:
 
       - name: Configure Android SDK 36 in Godot 4.3 Gradle template
         run: python3 scripts/ci/configure_android_gradle.py
+
+      - name: Verify generated UMP privacy bridge integration
+        run: python3 tests/validate_privacy_options_bridge.py --template
 
       - name: Export Android debug APK
         env:
