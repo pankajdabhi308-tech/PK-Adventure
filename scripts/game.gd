@@ -38,6 +38,14 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if game_started and not level_completed and not get_tree().paused:
+		for enemy in get_tree().get_nodes_in_group("patrol_enemies"):
+			if is_instance_valid(enemy):
+				var base_x: float = enemy.get_meta("base_x")
+				var base_z: float = enemy.get_meta("base_z")
+				var phase: float = enemy.get_meta("phase")
+				enemy.position.x = base_x + sin(Time.get_ticks_msec() * 0.0015 + phase) * 1.15
+				enemy.position.z = base_z + cos(Time.get_ticks_msec() * 0.0011 + phase) * 0.45
+	if game_started and not level_completed and not get_tree().paused:
 		elapsed_seconds += delta
 		if is_instance_valid(timer_label):
 			timer_label.text = "Time: %02d:%02d" % [int(elapsed_seconds) / 60, int(elapsed_seconds) % 60]
@@ -115,9 +123,12 @@ func _build_world() -> void:
 	_make_hazard(Vector3(4.45, 1.82, -23.0))
 	if current_level >= 2:
 		_make_hazard(Vector3(-1.5, 0.72, -7.0))
+	if current_level >= 2:
+		_make_patrol_enemy(Vector3(0.0, 1.05, -12.0), 0.4)
 	if current_level >= 3:
 		_make_hazard(Vector3(-1.4, 1.22, -17.0))
 		_make_hazard(Vector3(4.0, 1.82, -24.0))
+		_make_patrol_enemy(Vector3(1.5, 1.65, -21.5), 1.8)
 	_make_finish_trigger()
 
 func _make_tree(pos: Vector3, leaf_color: Color) -> void:
@@ -194,6 +205,37 @@ func _make_hazard(pos: Vector3) -> void:
 	hazard.add_child(collision)
 	hazard.body_entered.connect(_on_hazard_body_entered)
 	add_child(hazard)
+
+func _make_patrol_enemy(pos: Vector3, phase: float) -> void:
+	var enemy := Area3D.new()
+	enemy.name = "PatrolEnemy"
+	enemy.position = pos
+	enemy.add_to_group("patrol_enemies")
+	enemy.set_meta("base_x", pos.x)
+	enemy.set_meta("base_z", pos.z)
+	enemy.set_meta("phase", phase)
+	var body_mesh := MeshInstance3D.new()
+	var body_shape := SphereMesh.new()
+	body_shape.radius = 0.62
+	body_shape.height = 1.24
+	body_mesh.mesh = body_shape
+	body_mesh.material_override = _material(Color(0.95, 0.28, 0.12), 0.4)
+	enemy.add_child(body_mesh)
+	var eye := MeshInstance3D.new()
+	var eye_shape := SphereMesh.new()
+	eye_shape.radius = 0.12
+	eye_shape.height = 0.24
+	eye.mesh = eye_shape
+	eye.position = Vector3(0.0, 0.18, -0.52)
+	eye.material_override = _material(Color(1.0, 0.95, 0.75), 0.25)
+	enemy.add_child(eye)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.72
+	collision.shape = shape
+	enemy.add_child(collision)
+	enemy.body_entered.connect(_on_hazard_body_entered)
+	add_child(enemy)
 
 func _on_hazard_body_entered(body: Node3D) -> void:
 	if body != player or level_completed:
@@ -499,8 +541,11 @@ func _on_finish_body_entered(body: Node3D) -> void:
 		message_label.text = "Collect all 5 coins first! (%d / 5)" % coin_count
 		return
 	level_completed = true
+	total_score += 100
+	score_label.text = "Score: %d" % total_score
+	_save_progress()
 	_save_best_time()
-	message_label.text = "LEVEL %d COMPLETE!  Coins: %d / 5" % [current_level, coin_count]
+	message_label.text = "LEVEL %d COMPLETE!  Coins: %d / 5  (+100 bonus)" % [current_level, coin_count]
 	restart_button.text = "Play Again"
 	best_label.text = _best_time_text()
 	player.velocity = Vector3.ZERO
