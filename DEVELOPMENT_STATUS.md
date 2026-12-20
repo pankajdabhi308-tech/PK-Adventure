@@ -41,3 +41,15 @@ Branch: main
 
 ## Honest release gate
 A successful Debug APK is not a signed Release APK. Do not claim final release readiness, Play Store readiness, device compatibility or income until corresponding verification is complete.
+
+## V3 resume check — 2026-12-20
+
+- Latest inspected main commit: `a86469225a99d4bf4af2791098f7647431c9b39e` (autonomous continuation policy V2). No game source was changed in this documentation/policy commit.
+- `AUTONOMOUS_DEVELOPMENT.md` was re-read and the V2 mandatory continuation policy was confirmed present.
+- ✅ Verified Complete: Godot validation workflow #111, run `50621012370`, on commit `a86469225a99d4bf4af2791098f7647431c9b39e`. Import, main-scene smoke test, required-file checks, gameplay source checks and source archive upload all succeeded.
+- ✅ Verified Complete: Android Debug APK workflow #106, run `50621012363`, on the same commit. Godot import, smoke test, Android export, APK archive/package/signature verification and artifact upload all succeeded.
+- Debug APK artifact: `PKAdventure-debug-apk`, artifact ID `17364590282`, size 23,917,100 bytes, SHA-256 `420835a4485ec947d2fffa4a42f9546c6fd0eea842c167132dc97a178e14fdd4`, expires 2027-01-03. This remains CI debug-signed, not owner-signed.
+- Source artifact: `pk-adventure-source`, artifact ID `17364281231`, size 10,437 bytes, SHA-256 `996c77e1ce170901518ffd8e7f64e578dca5560577a0f811ba98f98595c64307`, expires 2027-03-20.
+- 🔍 Needs Testing: gameplay visuals, touch ergonomics, camera feel, frame rate, audio, save/restore and stability still require physical Redmi Android 15 testing.
+- ⏳ Pending: original owner-signed Release APK remains blocked by the previously recorded malformed Base64 content in private secret `PK_ADVENTURE_KEYSTORE_BASE64`. Do not read or reveal secret values, bypass validation, or replace the original key.
+- ⏳ Pending: Play Store preparation and publication approvals remain outstanding. No physical-device test or Play Store publication is claimed.
