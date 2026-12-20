@@ -51,7 +51,7 @@ assert "UserMessagingPlatform.show_privacy_options_form" not in ads
 assert "ConsentInformation.PrivacyOptionsRequirementStatus" not in ads
 
 if "--template" in sys.argv:
-    app = ROOT / "android/build/app"
+    app = ROOT / "android/build"
     manifest = (app / "AndroidManifest.xml").read_text(encoding="utf-8")
     gradle = (app / "build.gradle").read_text(encoding="utf-8")
     installed = app / "src/com/pkadventure/privacy/PKPrivacyOptionsPlugin.java"
