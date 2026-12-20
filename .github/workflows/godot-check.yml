@@ -57,6 +57,7 @@ jobs:
           python3 tests/validate_privacy_options_bridge.py
           python3 tests/validate_android_config.py
           python3 tests/validate_play_store_checklist.py
+          python3 tests/validate_google_ads_data_safety.py --docs-only
           python3 -m unittest discover -s tests -p 'test_android_permission_policy.py' -v
           python3 tests/validate_repository_secrets.py
           python3 -m unittest discover -s tests -p 'test_repository_secret_audit.py' -v
