@@ -5,10 +5,10 @@ Repository: https://github.com/pankajdabhi308-tech/PK-Adventure
 Branch: main
 
 ## Latest verified source and CI
-- Latest inspected source commit: 0b9b581c2d36bfa7175f63256b02daa04f1c5bd6.
-- Godot validation run #97, ID 50593786794: ✅ success on this commit.
-- Android APK build run #92, ID 50593786784: ✅ success on this commit; all 13 build/export/verification/upload steps completed.
-- Latest Debug APK artifact from run #92: PKAdventure-debug-apk, artifact ID 17352254962, size 23,916,670 bytes. Artifact is not expired.
+- Latest inspected source commit: 6bb792de180e9d3a34e287719b4cf12d2470959b.
+- Godot validation run #98, ID 50593894653: ✅ success on this commit.
+- Android APK build run #93, ID 50593894621: ✅ success on this commit; all 13 build/export/verification/upload steps completed.
+- Latest Debug APK artifact from run #93: PKAdventure-debug-apk, artifact ID 17352034209, size 23,916,675 bytes. Artifact is not expired.
 - Package ID: com.pkadventure.game; versionName 1.0.0; versionCode 1.
 - Automated CI validates Godot import, main game scene smoke test, source checks, Android export, APK archive/package/signature checks and artifact upload. This is automated CI evidence, not physical-device gameplay evidence.
 
