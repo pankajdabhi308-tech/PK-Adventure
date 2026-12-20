@@ -47,7 +47,7 @@ jobs:
           test -n "$RELEASE_KEYSTORE_BASE64" || (echo "Missing repository secret: PK_ADVENTURE_KEYSTORE_BASE64" && exit 1)
           test -n "$RELEASE_KEYSTORE_PASSWORD" || (echo "Missing repository secret: PK_ADVENTURE_KEYSTORE_PASSWORD" && exit 1)
           test -n "$RELEASE_KEY_ALIAS" || (echo "Missing repository secret: PK_ADVENTURE_KEY_ALIAS" && exit 1)
-          echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pk-adventure-release.keystore"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n\t ' | base64 --decode > "$RUNNER_TEMP/pk-adventure-release.keystore"
           test -s "$RUNNER_TEMP/pk-adventure-release.keystore"
           keytool -list -storetype JKS -keystore "$RUNNER_TEMP/pk-adventure-release.keystore" -storepass "$RELEASE_KEYSTORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS"
 
