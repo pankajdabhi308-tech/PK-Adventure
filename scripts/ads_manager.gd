@@ -7,12 +7,19 @@ signal reward_earned(points: int)
 # Google's published Android test unit. Never replace this with a live unit
 # until the owner has configured and approved production AdMob IDs.
 const TEST_REWARDED_AD_UNIT_ID := "ca-app-pub-3940256099942544/5224354917"
+const TEST_BANNER_AD_UNIT_ID := "ca-app-pub-3940256099942544/6300978111"
+const TEST_INTERSTITIAL_AD_UNIT_ID := "ca-app-pub-3940256099942544/1033173712"
 const REWARD_POINTS := 50
 
 var _consent_ready: bool = false
 var _rewarded_ad: RewardedAd
 var _reward_claimed_this_show: bool = false
 var _rewarded_showing: bool = false
+var _banner_ad: AdView
+var _interstitial_ad: InterstitialAd
+var _interstitial_showing: bool = false
+var _last_interstitial_level: int = 0
+var _interstitial_full_screen_callback := FullScreenContentCallback.new()
 var _full_screen_callback := FullScreenContentCallback.new()
 
 func _ready() -> void:
@@ -90,6 +97,8 @@ func _complete_consent_flow() -> void:
 	_consent_ready = true
 	MobileAds.initialize()
 	_load_rewarded_ad()
+	_load_banner_ad()
+	_load_interstitial_ad()
 
 func is_rewarded_ad_ready() -> bool:
 	return is_instance_valid(_rewarded_ad) and not _rewarded_showing
@@ -166,3 +175,78 @@ func _on_privacy_options_dismissed(error: FormError) -> void:
 	# subsequent ad request; never assume the previous consent remains valid.
 	_consent_ready = false
 	_complete_consent_flow()
+
+# One bottom banner avoids covering the gameplay HUD and touch controls.
+func _load_banner_ad() -> void:
+	if not _consent_ready or OS.get_name() != "Android":
+		return
+	if is_instance_valid(_banner_ad):
+		_banner_ad.destroy()
+		_banner_ad = null
+	_banner_ad = AdView.new(TEST_BANNER_AD_UNIT_ID, AdSize.BANNER, AdPosition.Values.BOTTOM)
+	var listener := AdListener.new()
+	listener.on_ad_failed_to_load = func(error: LoadAdError) -> void:
+		push_warning("PK Adventure: banner failed to load: %s" % error.message)
+	listener.on_ad_loaded = func() -> void:
+		print("PK Adventure: test banner loaded")
+	_banner_ad.ad_listener = listener
+	_banner_ad.load_ad(AdRequest.new())
+
+
+func _load_interstitial_ad() -> void:
+	if not _consent_ready or OS.get_name() != "Android":
+		return
+	if is_instance_valid(_interstitial_ad):
+		_interstitial_ad.destroy()
+		_interstitial_ad = null
+	_interstitial_full_screen_callback.on_ad_dismissed_full_screen_content = _on_interstitial_closed
+	_interstitial_full_screen_callback.on_ad_failed_to_show_full_screen_content = _on_interstitial_failed_to_show
+	var callback := InterstitialAdLoadCallback.new()
+	callback.on_ad_loaded = func(ad: InterstitialAd) -> void:
+		_interstitial_ad = ad
+		_interstitial_ad.full_screen_content_callback = _interstitial_full_screen_callback
+		print("PK Adventure: test interstitial loaded")
+	callback.on_ad_failed_to_load = func(error: LoadAdError) -> void:
+		push_warning("PK Adventure: interstitial failed to load: %s" % error.message)
+	InterstitialAdLoader.new().load(TEST_INTERSTITIAL_AD_UNIT_ID, AdRequest.new(), callback)
+
+
+# Call only at a natural break after level completion. Game progression never waits.
+func show_interstitial_ad(level_number: int) -> bool:
+	if not _consent_ready or OS.get_name() != "Android":
+		return false
+	if level_number == _last_interstitial_level:
+		return false
+	if not is_instance_valid(_interstitial_ad) or _interstitial_showing:
+		_load_interstitial_ad()
+		return false
+	_last_interstitial_level = level_number
+	_interstitial_showing = true
+	_interstitial_ad.show()
+	return true
+
+
+func _on_interstitial_closed() -> void:
+	_release_interstitial_ad()
+	_load_interstitial_ad()
+
+
+func _on_interstitial_failed_to_show(error: AdError) -> void:
+	push_warning("PK Adventure: interstitial failed to show: %s" % error.message)
+	_release_interstitial_ad()
+	_load_interstitial_ad()
+
+
+func _release_interstitial_ad() -> void:
+	if is_instance_valid(_interstitial_ad):
+		_interstitial_ad.destroy()
+	_interstitial_ad = null
+	_interstitial_showing = false
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_banner_ad):
+		_banner_ad.destroy()
+		_banner_ad = null
+	_release_interstitial_ad()
+	_release_rewarded_ad()
