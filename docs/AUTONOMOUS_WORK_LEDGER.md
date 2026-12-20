@@ -176,3 +176,27 @@ Last commit: a3ff3976011801445b2e06cd48cdb2dfab1953f8
 3. Continue non-gameplay CI/security checks and record any newly evidenced fixes.
 4. Review remaining AdMob/UMP implementation against pinned plugin API; keep runtime claims pending device verification.
 5. Prepare Play Store privacy, data-safety, age-rating and listing checklist; no production ad IDs or billing changes.
+
+
+## Verified progress — 2026-12-20 (Play release readiness preparation)
+
+- [x] Added `docs/PLAY_STORE_RELEASE_CHECKLIST.md` covering permanent signing identity, store listing assets, privacy policy, Data safety, Ads declaration, target audience/age declarations, UMP/device QA, test-ad verification, internal testing and owner approval. The checklist explicitly marks itself as preparation only and records current blockers.
+- [x] Added `tests/validate_play_store_checklist.py`, requiring 11 owner-controlled release gates and preventing the checklist from claiming production approval/readiness.
+- [x] Wired the checklist validator into all three GitHub workflows: Godot validation, Android debug APK, and owner-signed Android release. Workflow commits: `2623b4de5f29b8f7943eaeb0f7f8eee93cc4bd7d`, `7f88252bd5907ffb919a267f800b84493494cf27`, `8a87db4ae371166397ce53b244d925c02c436638`.
+- [ ] CI validation for the final workflow commit is pending. Latest observed run IDs before this ledger commit: Godot `50642434061` queued; Android debug `50642434067` pending; owner release `50642434043` queued. Earlier overlapping runs were cancelled by newer pushes; those are not validation successes.
+- No gameplay files or gameplay behavior were changed.
+
+## Current status update
+
+- Last code/workflow commit before this ledger update: `8a87db4ae371166397ce53b244d925c02c436638`.
+- New Play Store checklist and its static validator are committed and included in all CI workflows, but CI proof is pending.
+- Existing owner signing secret blocker remains: prior release job reported malformed Base64 input. No new signing attempt can succeed until the owner securely corrects the existing secret; do not replace the keystore.
+- Gameplay remains frozen pending owner Redmi testing.
+
+## Next 5 Tasks
+
+1. Confirm final CI runs execute the Play Store checklist validator successfully in Godot, debug APK and release workflows.
+2. Inspect the latest Android debug artifact and permission report after successful CI.
+3. Review privacy/age/ads declarations against the actual final SDK and data behavior; keep owner-supplied declarations pending.
+4. Continue non-gameplay AdMob/UMP source and lifecycle audit; device runtime remains pending.
+5. Retry owner-signed APK/AAB only after existing signing secrets are valid; retain the same signing identity.
