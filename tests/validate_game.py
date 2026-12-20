@@ -34,6 +34,8 @@ assert "AudioManagerScript" in game and "_build_audio()" in game
 assert game.count("_make_hazard(Vector3(") >= 3, "Expected visible hazard challenges in the base and advanced stages"
 assert "current_level >= 2" in game and "current_level >= 3" in game
 assert "func _next_level()" in game and "unlocked_level" in game
+assert "func _on_level_selected(index: int)" in game and "selected_level" in game
+assert "level_select.item_selected.connect(_on_level_selected)" in game
 assert '"Level: %d / 3" % current_level' in game
 assert 'next_level_button.text = "Next Level"' in game
 assert "Careful! Try the jump" in game
