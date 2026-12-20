@@ -284,3 +284,28 @@ Last commit: a3ff3976011801445b2e06cd48cdb2dfab1953f8
 3. Continue non-gameplay Android startup, memory and performance checks; classify headless renderer warnings without modifying gameplay scenes.
 4. Re-run debug APK CI after any necessary technical changes and retain APK + merged manifest evidence for the exact commit.
 5. Retry owner-signed APK/AAB only after the owner securely corrects the existing Base64 secret while preserving the same permanent keystore; no production ad IDs, billing, Play Console submission or rollout without owner approval.
+
+
+## New technical work — 2026-12-20 (archive validation tests and exact UMP tag audit)
+
+- [x] Refactored APK archive validation into importable `validate_apk_archive()`; preserves CLI checks and now explicitly rejects Windows-style backslash paths as well as absolute/traversal paths.
+- [x] Refactored AAB archive validation into importable `validate_aab_archive()` with the same unsafe-path hardening and explicit malformed-ZIP errors.
+- [x] Added `tests/test_android_artifact_validation.py`: nine unit tests cover valid APK/AAB archives, missing required files, duplicate ZIP entries, path traversal, and corrupt ZIP data.
+- [x] Wired the new artifact-validation unit suite into Android debug and signed-release workflows, before artifact export.
+- [x] Rechecked exact Poing Studios v4.3.1 tagged UMP GDScript files through the GitHub API. Confirmed the pinned wrapper does not expose privacy-options form or privacy-options requirement status methods. Confirmed native Google UMP Android API supports the native operation, but wrapper API does not expose it. v5 migration docs list these methods but v5 requires Godot 4.5+ and Next-Gen SDK, so it is not a safe drop-in upgrade for this Godot 4.3 project.
+- [ ] New archive-validation tests and APK workflow after this commit require fresh GitHub Actions success before being marked CI-verified.
+- [ ] UMP privacy-options route remains a release blocker until an officially supported v4-compatible wrapper or a separately reviewed native bridge is implemented and validated.
+- Gameplay remains frozen; no gameplay scenes, controls, rewards, level logic, balance, or design changed.
+
+## Current run checkpoint
+
+- Previous verified code commit: `0abd5e0244807a2ef93ef813ddbe67930de6f7f0`.
+- Godot validation run `50643392007`: success on `0abd5e0244807a2ef93ef813ddbe67930de6f7f0`.
+- Android debug APK run `50643391996`: in progress when inspected; APK export/artifact steps pending.
+- Android signed release run `50643391951`: failed at owner signing preflight; export steps skipped. Existing `PK_ADVENTURE_KEYSTORE_BASE64` remains invalid Base64. No secret value was accessed or disclosed.
+- Next 5 tasks:
+  1. Verify fresh CI run for the new APK/AAB archive unit tests.
+  2. Inspect latest debug APK artifact and merged permission audit if the run succeeds.
+  3. Continue a documented v4-compatible UMP privacy-options bridge investigation; do not upgrade plugin/Godot versions without a full compatibility plan.
+  4. Add only non-gameplay startup/performance diagnostics that can be validated in CI.
+  5. Retry owner-signed release only after the owner securely fixes the existing keystore Base64 secret, retaining the same keystore identity.

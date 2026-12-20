@@ -27,3 +27,20 @@ The current `scripts/ads_manager.gd` uses the documented banner, interstitial, r
 ## Limitations
 
 This is a source/API compatibility review, not proof of native runtime behavior, actual consent-region behavior, ad fill, or physical-device rendering. Those remain pending Android device testing. Production ad IDs and billing remain owner-controlled.
+
+
+## Exact v4.3.1 privacy-options API verification
+
+The pinned v4.3.1 tag was checked directly, rather than inferring support from the current plugin documentation:
+
+- `platforms/godot_editor/addons/admob/gdscript/src/ump/api/UserMessagingPlatform.gd` at tag `v4.3.1` exposes `load_consent_form()` but does **not** expose `show_privacy_options_form()`.
+- `platforms/godot_editor/addons/admob/gdscript/src/ump/api/ConsentInformation.gd` at tag `v4.3.1` exposes consent status and form availability but does **not** expose `get_privacy_options_requirement_status()` or `PrivacyOptionsRequirementStatus`.
+- The native UMP Android SDK does expose `UserMessagingPlatform.showPrivacyOptionsForm()`, but the pinned Godot v4.3.1 wrapper does not bridge it. Do not call the native method from GDScript or invent a wrapper method.
+- The plugin's v5 migration documentation lists the missing wrapper APIs, but v5 also requires Godot 4.5+ and migrates to the Next-Gen Mobile Ads SDK. This project is Godot 4.3; a v5 upgrade is not a safe drop-in fix.
+- Release remains blocked on an officially supported v4-compatible wrapper update or a separately reviewed, minimal native bridge with CI/runtime validation. Keep the current v4.3.1 pin and consent fail-closed behavior until that work is complete.
+
+Exact upstream references:
+- https://github.com/poingstudios/godot-admob-plugin/blob/v4.3.1/platforms/godot_editor/addons/admob/gdscript/src/ump/api/UserMessagingPlatform.gd
+- https://github.com/poingstudios/godot-admob-plugin/blob/v4.3.1/platforms/godot_editor/addons/admob/gdscript/src/ump/api/ConsentInformation.gd
+- https://developers.google.com/admob/android/reference/privacy/kotlin/com/google/android/ump/UserMessagingPlatform
+- https://github.com/poingstudios/godot-admob-plugin/blob/master/docs/migration.md

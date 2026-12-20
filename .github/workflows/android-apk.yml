@@ -70,6 +70,7 @@ jobs:
           python3 tests/validate_admob_api.py
           python3 tests/validate_play_store_checklist.py
           python3 -m unittest discover -s tests -p 'test_android_permission_policy.py' -v
+          python3 -m unittest discover -s tests -p 'test_android_artifact_validation.py' -v
 
       - name: Audit actual Godot startup logs
         if: always()
