@@ -3,54 +3,47 @@
 Last inspected: 2026-12-20
 Repository: https://github.com/pankajdabhi308-tech/PK-Adventure
 Branch: main
-Latest implementation commit before this status update: 67f848df2d73aea9126cd32b686170dc78bfc165
+Latest inspected commit before this documentation refresh: afb68224322b5725e78df3a12cfe1b5505109cee
 
 ## Verified complete
-- Godot 4.3 headless project import passed with strict script-error detection on commit 67f848df2d73aea9126cd32b686170dc78bfc165 (validation run ID 50591522154).
-- Main game scene startup smoke test passed with strict script-error detection on the same commit.
-- Required project and gameplay source checks passed on the same commit.
-- Corrected GDScript static type inference in audio generation (explicit float types and minf).
-- Replaced unsupported ConeMesh hazard usage with a supported CylinderMesh configured as a cone.
-- Added a regression assertion for the supported hazard mesh.
-- Added strict parse-error detection to Godot validation, Android debug build, and signed release workflows.
-- Added a real Godot scene startup smoke test to Android debug and signed release workflows.
-- Prior debug APK build remains verified: run ID 50591318659, artifact ID 17351668480; APK archive, package ID and v1/v2/v3 debug signature checks passed. This is not an owner-signed Release APK.
+- Godot 4.3 validation passed on commit afb68224322b5725e78df3a12cfe1b5505109cee (run 50591586132).
+- Main game scene startup smoke test and strict GDScript parse-error checks passed.
+- Android Debug APK build passed on the same commit (run 50591586126).
+- APK archive, manifest/package, arm64-v8a Godot runtime, project assets, main scene and gameplay script remaps were validated.
+- APK signature verification passed for the CI debug signing key. This is not the owner's original release key.
+- Package ID: com.pkadventure.game; versionName 1.0.0; versionCode 1.
+- Latest debug artifact: https://github.com/pankajdabhi308-tech/PK-Adventure/actions/runs/50591586126/artifacts/17352440063
+- Artifact size: 23,916,673 bytes. SHA-256: 5a0b9dc1e1a64893f975c9d67a954b9546f446a3c1cd7c9a9ff450f483a50bdd.
+- Static type issues in audio_manager.gd and game.gd were corrected; unsupported ConeMesh was replaced with supported CylinderMesh cone geometry and regression coverage was added.
+- Strict script parse-error detection and game scene startup smoke tests are included in validation, debug and release workflows.
 
-## Current automation
-- Latest Godot validation run: 50591522154, status was in progress during this update after all validation steps succeeded; workflow cleanup was pending.
-- Latest Android debug build run: 50591522182, status was in progress during this update; Android SDK and Godot setup succeeded, export-template installation was running.
-- These runs use implementation commit 67f848df2d73aea9126cd32b686170dc78bfc165.
-- Earlier intermediate CI runs failed because the new shell guard was initially malformed; workflow YAML was corrected before the latest runs. Do not treat those intermediate runs as current project failures.
+## Latest automation
+- Godot validation: run 50591586132, completed successfully on afb68224322b5725e78df3a12cfe1b5505109cee.
+- Android Debug APK: run 50591586126, completed successfully on the same commit.
+- Latest debug APK artifact ID: 17352440063 (not expired at last inspection).
+
+## Release signing
+- Owner confirmed all three repository signing secrets were updated: PK_ADVENTURE_KEY_ALIAS, PK_ADVENTURE_KEYSTORE_BASE64, PK_ADVENTURE_KEYSTORE_PASSWORD. Secret values are not readable and must never be copied into chat.
+- The most recent recorded signed-release dispatch (run 50584820834, run #3) failed in Configure owner release signing with `base64: error: invalid input`.
+- That run used commit d98826342756c26b7e402f8836bae5d498bca9bc, whose workflow still used the old direct base64 decode command.
+- The current main-branch release workflow has since been hardened to strip whitespace before Base64 decoding and explicitly validate the JKS keystore and alias. This corrected workflow has not yet been demonstrated in a new successful release run.
+- Preserve the original JKS. Do not create or substitute a new signing key.
 
 ## Pending / needs testing
-- Latest Android debug build (run ID 50591522182): final export, APK verification and artifact upload still need completion evidence.
-- Owner-signed Release APK: pending; no successful signed release workflow is evidenced.
-- Real Redmi Android 15 installation and gameplay testing: pending.
-- Visual quality, touch controls, camera feel, frame rate and device performance: needs real-device testing.
-- Update/install compatibility with the owner's original signing certificate: pending signed Release APK.
+- ⏳ Dispatch a new Android signed release APK workflow run using the current main-branch workflow and verify the owner's original certificate.
+- ⏳ Verify the signed Release APK archive, package ID and apksigner certificate before delivery.
+- 🔍 Install and test on Redmi Android 15: startup, touch movement, camera, levels, missions, pause/restart, sound, save progress, frame rate and stability.
+- 🔍 Visual quality, camera feel, touch controls and actual device performance require real-device testing.
+- ⏳ Update/install compatibility with any previously installed owner-signed build requires certificate match verification.
 
 ## Failed / diagnosed
-- Earlier Android export logs exposed actual GDScript parse errors: inferred float variables in audio_manager.gd, inferred Color in game.gd, and unsupported ConeMesh.
-- Those source issues have been corrected in the current implementation.
-- The strict CI guard initially had malformed shell/YAML formatting and caused intermediate workflow failures; corrected in later workflow commits.
-- Earlier signed release workflow run ID 50584820834 failed at Configure owner release signing with `base64: error: invalid input`.
-- The decoder whitespace hardening is present, but the current secret value cannot be read back and its validity remains unverified.
-
-## Signing status
-- CI debug key: verified for debug APK only.
-- Original owner release keystore: preserve it. Release signing remains unverified until the workflow decodes it, validates the expected alias, exports the Release APK, and verifies its signature.
-
-## Latest evidence
-- Strict Godot validation: https://github.com/pankajdabhi308-tech/PK-Adventure/actions/runs/50591522154
-- Latest Android debug build: https://github.com/pankajdabhi308-tech/PK-Adventure/actions/runs/50591522182
-- Prior successful debug APK artifact: https://github.com/pankajdabhi308-tech/PK-Adventure/actions/runs/50591318659/artifacts/17351668480
-- Earlier failed signed release: https://github.com/pankajdabhi308-tech/PK-Adventure/actions/runs/50584820834
+- Signed-release run 50584820834 failed at Base64 decode before keystore alias validation. It is not evidence that the current corrected workflow or newly updated secrets have been tested.
+- Earlier intermediate CI failures from malformed shell guards and GDScript parse issues were corrected; latest validation and debug build are successful.
 
 ## Remaining owner action
-- Replace GitHub Actions secret `PK_ADVENTURE_KEYSTORE_BASE64` with the complete Base64 text generated from the existing original JKS keystore. Do not share the secret or keystore password in chat.
-- Ensure the existing secrets `PK_ADVENTURE_KEYSTORE_PASSWORD` and `PK_ADVENTURE_KEY_ALIAS` are correct; do not send their values in chat.
-- Then run the **Android signed release APK** workflow from GitHub Actions.
-- Install the Release APK on Redmi only after owner-key signature and package checks pass; report any crash, control or performance issue.
+- Open https://github.com/pankajdabhi308-tech/PK-Adventure/actions/workflows/android-release.yml
+- Run the workflow on main using the current corrected workflow. Do not edit or paste any secret values into chat.
+- After a verified owner-signed APK is available, install it on Redmi and report any crash, control or performance issue.
 
 ## Honest release gate
-Successful source validation or debug build does not mean signed release is complete. Do not claim Android-release-ready or Redmi-compatible until owner-key signing, Release APK verification and real-device testing all pass.
+A successful Debug APK build is not a signed Release APK. Do not claim final Android release readiness or Redmi compatibility until owner-key signing, Release APK signature verification and real-device testing all pass.
