@@ -89,6 +89,7 @@ for action in ("move_left", "move_right", "move_forward", "move_back", "jump"):
 assert 'name="Android"' in presets
 assert 'package/unique_name="com.pkadventure.game"' in presets
 assert "architectures/arm64-v8a=true" in presets
+assert "architectures/armeabi-v7a=true" in presets, "Android export should include 32-bit ARM devices where Godot 4.3 supports them"
 assert "func _animate_hero(" in player and "ArmLeft" in game and "ShoeRight" in game
 
 assert "func _make_patrol_enemy(" in game
