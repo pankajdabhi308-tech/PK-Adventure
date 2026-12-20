@@ -62,3 +62,13 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - 🔍 Needs Testing: Android Debug APK workflow #108, run ID `50621211316`, is still in progress at Godot Android export-template installation; APK export and verification have not yet run.
 - ⏳ Pending: owner-signed Release APK remains blocked by the existing malformed Base64 keystore secret previously recorded above.
 - 🔍 Needs Testing: no physical Redmi Android 15 gameplay test has been performed; source checks and headless startup are not a substitute.
+
+## Environment visual improvement and latest CI — 2026-12-20
+
+- ✅ Verified Complete: Android Debug APK workflow #110, run `50621279539`, passed Godot import, main-scene smoke test, debug export, APK archive/package/signature verification and upload on commit `d8aa1515e49c9e35d3da29864cd394530de695cf`. Artifact `PKAdventure-debug-apk`, ID `17363679923`, size 23,918,121 bytes, SHA-256 `3c3ebeb3bf84230d9a06ac60812c4188a7818514981023d42ffdc9756dbb9f76`, expires 2027-01-03. This is a CI debug-signed APK, not owner-signed.
+- Game source commit `de04d270cf2047c49ada5da7b13d8c22cfb0f4d3` adds four lightweight low-poly distant mountain silhouettes with pale summit details. These are decorative MeshInstances without added collision bodies, to improve scene framing while keeping collision cost low.
+- Test source commit `90b9a735a27afcafe4a05740101555c7ae7e46db` adds source assertions for mountain helper and summit detail. These checks are not yet verified by a workflow for this exact latest test commit.
+- 🔍 Needs Testing: Godot validation workflow #116, run `50621375727`, was queued; Android Debug APK workflow #111, run `50621375732`, had started. Their exact head SHA/results must be checked before marking the new mountain changes verified.
+- 🔍 Needs Testing: no visual-quality, gameplay, touch-control, performance or stability claims are made from static source assertions. Actual Redmi Android 15 testing remains outstanding.
+- ⏳ Pending: owner-signed Release APK still blocked by the previously documented malformed Base64 content in the existing private keystore secret. Preserve original signing identity; no replacement key.
+- ⏳ Pending: Play Store assets, declarations, AAB/release validation and owner approvals.
