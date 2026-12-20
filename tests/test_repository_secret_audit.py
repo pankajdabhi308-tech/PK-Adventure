@@ -36,7 +36,7 @@ class RepositorySecretAuditTests(unittest.TestCase):
         self.assertTrue(audit_tracked_files(files))
 
     def test_scans_credentials_after_two_megabytes(self):
-        files = {"large_asset.txt": b"x" * 2_000_001 + b"sk-or-v1-" + b"a" * 48}
+        files = {"large_asset.txt": b"x" * 2_000_001 + b"sk-or-" + b"v1-" + b"a" * 48}
         self.assertTrue(audit_tracked_files(files))
 
 

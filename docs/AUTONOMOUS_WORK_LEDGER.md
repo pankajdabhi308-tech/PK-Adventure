@@ -358,3 +358,10 @@ Last commit: a3ff3976011801445b2e06cd48cdb2dfab1953f8
 - [ ] Godot and Android job logs also show 93 dummy-renderer/exit diagnostics during headless smoke testing; the workflow classifies these as warnings for target-device investigation, not confirmed runtime defects. No gameplay scene/source edits are authorized.
 - [ ] Owner signing remains blocked by invalid Base64 in the existing keystore secret; preserve the current signing identity.
 - Main commit at this checkpoint: `dc24df087525561fb2aa0aad260f702edebffb3a`.
+
+
+## Immediate follow-up — 2026-12-20
+
+- [x] Commit `7a48de87a4696fd66ff1febaf7e16fd6e167e26a` split the short OpenRouter fixture, but follow-up inspection found the >2 MB fixture still contained the complete signature as a contiguous literal. This is corrected in the next commit; prior commit is not treated as validated.
+- [ ] Re-run the security scanner and seven unit tests through GitHub Actions after the complete fixture split.
+- Godot run `50644218972` and Android debug run `50644218987` failed in the source-check step; Android APK export did not occur. Release run `50644218983` failed at existing owner keystore Base64 decoding.
