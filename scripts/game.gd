@@ -94,6 +94,9 @@ func _build_world() -> void:
 	for coin_position in coin_positions:
 		_make_coin(coin_position)
 	_make_finish_flag(Vector3(0, 0.3, -31.5))
+	_make_hazard(Vector3(-2.8, 0.72, -8.0))
+	_make_hazard(Vector3(1.55, 1.22, -17.0))
+	_make_hazard(Vector3(4.45, 1.82, -23.0))
 	_make_finish_trigger()
 
 func _make_tree(pos: Vector3) -> void:
@@ -148,6 +151,32 @@ func _on_coin_body_entered(body: Node3D, coin: Area3D) -> void:
 			message_label.text = "Great! All coins collected. Reach the red flag!"
 		else:
 			message_label.text = "Find the remaining coins!"
+
+func _make_hazard(pos: Vector3) -> void:
+	var hazard := Area3D.new()
+	hazard.name = "FriendlyResetHazard"
+	hazard.position = pos
+	var visual := MeshInstance3D.new()
+	var spike := ConeMesh.new()
+	spike.bottom_radius = 0.48
+	spike.height = 0.9
+	visual.mesh = spike
+	visual.material_override = _material(Color(0.92, 0.12, 0.16), 0.5)
+	hazard.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.62
+	collision.shape = shape
+	hazard.add_child(collision)
+	hazard.body_entered.connect(_on_hazard_body_entered)
+	add_child(hazard)
+
+func _on_hazard_body_entered(body: Node3D) -> void:
+	if body != player or level_completed:
+		return
+	player.global_position = Vector3(0, 1.2, 0)
+	player.velocity = Vector3.ZERO
+	message_label.text = "Careful! Try the jump and keep going!"
 
 func _make_finish_flag(pos: Vector3) -> void:
 	var pole := MeshInstance3D.new()
@@ -237,6 +266,7 @@ func _build_player() -> void:
 	for side in [-1.0, 1.0]:
 		var arm := MeshInstance3D.new()
 		var arm_mesh := CapsuleMesh.new()
+		arm.name = "ArmLeft" if side < 0.0 else "ArmRight"
 		arm_mesh.radius = 0.13
 		arm_mesh.height = 0.72
 		arm.mesh = arm_mesh
@@ -256,6 +286,7 @@ func _build_player() -> void:
 
 		var shoe := MeshInstance3D.new()
 		var shoe_mesh := BoxMesh.new()
+		shoe.name = "ShoeLeft" if side < 0.0 else "ShoeRight"
 		shoe_mesh.size = Vector3(0.38, 0.22, 0.52)
 		shoe.mesh = shoe_mesh
 		shoe.position = Vector3(side * 0.23, -0.78, -0.08)
