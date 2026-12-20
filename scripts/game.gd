@@ -124,7 +124,7 @@ func _build_world() -> void:
 	if current_level >= 2:
 		_make_hazard(Vector3(-1.5, 0.72, -7.0))
 	if current_level >= 2:
-		_make_patrol_enemy(Vector3(0.0, 1.05, -12.0), 0.4)
+		_make_patrol_enemy(Vector3(0.0, 1.05, -9.5), 0.4)
 	if current_level >= 3:
 		_make_hazard(Vector3(-1.4, 1.22, -17.0))
 		_make_hazard(Vector3(4.0, 1.82, -24.0))
