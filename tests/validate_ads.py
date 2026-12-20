@@ -8,9 +8,11 @@ installer = (ROOT / "scripts/ci/install_admob_plugin.sh").read_text(encoding="ut
 assert 'TEST_REWARDED_AD_UNIT_ID := "ca-app-pub-3940256099942544/5224354917"' in ads
 assert "UserMessagingPlatform.consent_information.update(" in ads
 assert "ConsentInformation.ConsentStatus.REQUIRED" in ads
-assert "ConsentInformation.ConsentStatus.OBTAINED" in ads
-assert "ConsentInformation.ConsentStatus.NOT_REQUIRED" in ads
-assert "if not allowed:" in ads and "ad requests are disabled" in ads
+assert "if not can_request_ads():" in ads and "ad requests are disabled" in ads
+assert "_privacy_options_plugin.can_request_ads()" in ads
+assert "func is_privacy_options_required() -> bool:" in ads
+assert "func show_privacy_options_form() -> bool:" in ads
+assert "_disable_ads_after_consent_change()" in ads
 assert "listener.on_user_earned_reward" in ads
 assert "reward_earned.emit(REWARD_POINTS)" in ads
 assert "_reward_claimed_this_show" in ads
