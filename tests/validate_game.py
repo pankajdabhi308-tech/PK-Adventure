@@ -49,6 +49,12 @@ assert 'player.connect("fell_out", Callable(self, "_on_player_fell"))' in game
 assert "signal fell_out" in player and "fell_out.emit()" in player
 assert "tree_color" in game and "ambient_light_color = [" in game
 assert "audio_manager.play_coin()" in game
+assert "audio_manager.play_jump()" in game
+assert "signal jump_started" in player and "jump_started.emit()" in player
+assert "func _save_progress()" in game and '"total_score"' in game
+assert 'score_label.text = "Score: %d" % total_score' in game
+assert "func play_jump()" in (ROOT / "scripts/audio_manager.gd").read_text(encoding="utf-8")
+assert "func play_hazard()" in (ROOT / "scripts/audio_manager.gd").read_text(encoding="utf-8")
 assert "AudioStreamWAV.LOOP_FORWARD" in (ROOT / "scripts/audio_manager.gd").read_text(encoding="utf-8")
 assert "elapsed_seconds" in game and "Time: %02d:%02d" in game
 assert "_load_best_time()" in game and "_save_best_time()" in game
