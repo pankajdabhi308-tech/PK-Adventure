@@ -38,6 +38,9 @@ jobs:
           godot --headless --path . --quit-after 5 2>&1 | tee /tmp/godot-smoke.log
           if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-smoke.log; then cat /tmp/godot-smoke.log; exit 1; fi
 
+      - name: Run UMP consent policy automated tests
+        run: godot --headless --path . --script tests/test_consent_policy.gd
+
       - name: Verify required project files
         run: |
           test -f project.godot
