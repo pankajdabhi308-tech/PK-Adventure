@@ -2,13 +2,13 @@
 
 Last reviewed: 2026-12-20
 Branch: main
-Last commit: a872568ffab346663239ec3df061d6e9aa7f1986
+Last commit: 708f7e007ed505b92e2d500bd3c812ad7b44be29
 
 ## Completed Tasks (evidence)
 
 - [x] Reviewed pinned Poing Studios AdMob v4.3.1 source samples and UMP GDScript wrappers; documented supported banner/interstitial/rewarded/UMP calls and confirmed the previously attempted privacy-options API is absent from this version: `docs/ADMOB_PLUGIN_API_AUDIT.md` (commit 18db5ac552956cbf3a3b0a5ce9476c288321b5a9).
 - [x] Added `tests/validate_admob_api.py` to guard supported API usage, fail-closed consent, reward callback guarding and exclusion of unsupported privacy-options methods (commit 0c337242ca73ba8abd8e823c053b795ec829174e).
-- [x] Wired AdMob API compatibility checks into both Godot and Android workflows (commits 61c6fd0ff038e3824861ed470c06c58186378241 and a872568ffab346663239ec3df061d6e9aa7f1986). CI results pending.
+- [x] Wired AdMob API compatibility checks into both Godot and Android workflows (commits 61c6fd0ff038e3824861ed470c06c58186378241 and a872568ffab346663239ec3df061d6e9aa7f1986); latest workflow runs passed on main commit 708f7e007ed505b92e2d500bd3c812ad7b44be29 (Godot run 50633494184, Android run 50633494165).
 
 - [x] Godot 4.3 headless import and project validation passed in GitHub Actions run 50633189947 (commit f5faf5ecdfc69c27d8854bf1c6863c8173f9a103).
 - [x] Game scene smoke test and gameplay/monetization source checks passed in run 50633189947.
@@ -16,6 +16,10 @@ Last commit: a872568ffab346663239ec3df061d6e9aa7f1986
 - [x] Android export configuration test wired into both Godot and Android workflows (commit f5faf5ecdfc69c27d8854bf1c6863c8173f9a103).
 - [x] APK ZIP validation hardened to reject duplicate archive paths and unsafe absolute/parent-traversal paths (commit dd44c856c872811a734d97acf13bb31bea1454ef). Validation by CI for this commit is pending.
 - [x] Earlier debug APK was successfully exported and validated in run 50632570902; artifact PKAdventure-debug-apk, 57,884,530 bytes, artifact ID 17368911045, SHA-256 e3fad0f3e447d4b0a373999deb3fa256d63cf719c2c4cf2bbbd93465df195b38 (historical artifact; expires 2027-01-03).
+
+- [x] Latest Godot CI passed all steps, including Godot 4.3 import, scene smoke test, Android config, existing Ads source checks and new pinned-plugin API checks: run 50633494184, commit 708f7e007ed505b92e2d500bd3c812ad7b44be29.
+- [x] Latest Android debug APK exported; archive validation passed (159,210,358 bytes), required manifest/game files and both ABI runtimes present; APK signature verified using v2; package com.pkadventure.game, min SDK 24, target SDK 36 confirmed: run 50633494165.
+- [x] APK artifact uploaded and available: artifact ID 17369336577, name PKAdventure-debug-apk, artifact archive size 57,884,487 bytes, SHA-256 4d52e6403c580457ca378bd48142be09543921285679ce660feb94d587fb1214, expires 2027-01-03 13:53 UTC.
 
 ## Pending Tasks
 
@@ -41,21 +45,20 @@ Last commit: a872568ffab346663239ec3df061d6e9aa7f1986
 
 ## Last Successful Validation
 
-- Godot project validation run 50633189947: success (commit f5faf5ecdfc69c27d8854bf1c6863c8173f9a103).
-- Android APK run 50633189915: in progress at last check; APK export, signature verification and artifact upload not yet confirmed.
-- Earlier successful APK run 50632570902 and artifact evidence recorded above.
+- Godot project validation run 50633494184: success (commit 708f7e007ed505b92e2d500bd3c812ad7b44be29).
+- Android APK run 50633494165: success; archive checks, APK v2 signature and package/min/target SDK checks passed; artifact 17369336577 uploaded.
+- Earlier successful APK run 50632570902 also recorded above.
 
 ## Current GitHub Actions Status
 
-- Latest Godot validation at last check: success, run 50633189947.
-- Latest Android APK build at last check: in progress, run 50633189915; no artifact had been published at last check.
-- Commit dd44c856c872811a734d97acf13bb31bea1454ef adds APK archive hardening; its new CI runs are pending.
-- Previous intermediate workflow runs on commits c18bee1823a0d66b5707e7b4f4119a96a645527e and ab7dd037f137a0279dcb70c0e218048574e0cb68 had Godot test failures/cancellations; corrected test passed in run 50633189947.
+- Latest Godot validation: success, run 50633494184.
+- Latest Android APK build: success, run 50633494165; APK artifact 17369336577 is available until 2027-01-03.
+- The Android workflow confirmed package com.pkadventure.game, min SDK 24, target SDK 36, APK archive integrity, required game files/ABIs and v2 signature.
 
 ## Next 5 Tasks
 
-1. Confirm latest Godot and Android CI results for the API audit changes.
-2. Confirm latest APK build completion, archive/signature checks and uploaded artifact.
-3. Audit Android merged manifest and permissions for least privilege using the built APK.
-4. Research a supported privacy-options route without calling APIs absent from v4.3.1.
+1. Audit merged Android manifest permissions from the APK and document the actual permission set.
+2. Prepare a safe workflow check for unexpected or sensitive Android permissions.
+3. Review startup/runtime logs and Godot warnings for non-gameplay defects.
+4. Research a supported UMP privacy-options route without calling APIs absent from v4.3.1.
 5. Prepare release/AAB readiness checks without accessing or changing owner signing secrets.
