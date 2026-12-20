@@ -72,3 +72,15 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - 🔍 Needs Testing: no visual-quality, gameplay, touch-control, performance or stability claims are made from static source assertions. Actual Redmi Android 15 testing remains outstanding.
 - ⏳ Pending: owner-signed Release APK still blocked by the previously documented malformed Base64 content in the existing private keystore secret. Preserve original signing identity; no replacement key.
 - ⏳ Pending: Play Store assets, declarations, AAB/release validation and owner approvals.
+
+## V3 continuation — camera-relative movement verification — 2026-12-20
+
+- Latest gameplay commit: `67bbe992f7dd767e67dd5855db27530d712e07f0` — player movement direction is resolved against the third-person camera's horizontal basis, so movement input follows camera orbit rather than fixed world axes.
+- Latest source-test commit: `962e88f3b5db6763c091f4e075f5e7c0a9f441e4` — added source assertions for camera-relative basis and horizontal movement projection.
+- ✅ Verified Complete: Godot validation #119, run `50627017327`, passed on gameplay commit `67bbe992f7dd767e67dd5855db27530d712e07f0`.
+- ✅ Verified Complete: Godot validation #120, run `50627025130`, passed on latest source-test commit `962e88f3b5db6763c091f4e075f5e7c0a9f441e4`; source artifact ID `17366900030`, size 11,340 bytes.
+- ✅ Verified Complete: Android Debug APK build #114, run `50627017321`, passed on gameplay commit `67bbe992f7dd767e67dd5855db27530d712e07f0`; artifact ID `17366417444`, size 23,916,324 bytes.
+- ✅ Verified Complete: Android Debug APK build #115, run `50627025192`, passed on latest source-test commit `962e88f3b5db6763c091f4e075f5e7c0a9f441e4`; artifact ID `17366661724`, size 23,919,312 bytes. This is CI debug-signed, not owner-signed.
+- 🔍 Needs Testing: camera-relative movement feel, hero facing orientation, touch ergonomics and actual gameplay still require physical Redmi Android 15 testing; CI source/import/smoke checks do not prove touch behavior.
+- ⏳ Pending: owner-signed Release APK remains blocked by the previously recorded malformed Base64 value in private secret `PK_ADVENTURE_KEYSTORE_BASE64`. Preserve the original signing identity; do not bypass validation or generate a replacement key.
+- ⏳ Pending: physical-device QA and Play Store preparation/publication approvals.
