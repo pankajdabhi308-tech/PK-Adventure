@@ -29,6 +29,15 @@ Last commit: b6b3912c5de194ea68459b36a41c88c599030aff
 - [x] Latest Android debug APK exported; archive validation passed (159,210,358 bytes), required manifest/game files and both ABI runtimes present; APK signature verified using v2; package com.pkadventure.game, min SDK 24, target SDK 36 confirmed: run 50633494165.
 - [x] APK artifact uploaded and available: artifact ID 17369336577, name PKAdventure-debug-apk, artifact archive size 57,884,487 bytes, SHA-256 4d52e6403c580457ca378bd48142be09543921285679ce660feb94d587fb1214, expires 2027-01-03 13:53 UTC.
 
+## Latest verified run — 2026-12-20
+
+- Main branch was reviewed at commit `df864349b61a32eced8d70df3f3c39eaf3532545` before this update.
+- Godot project validation run `50639077301` completed successfully on that commit. Godot 4.3 import, scene smoke test, required project files, gameplay/monetization source checks and source archive upload all passed. Source artifact ID: `17371297609`.
+- Android APK build run `50639077270` completed successfully on the same commit. Godot import/smoke checks, AdMob and Android configuration checks, APK export, APK archive/package/signature validation, merged-manifest permission audit and both artifact uploads passed.
+- Latest debug APK artifact: `PKAdventure-debug-apk`, artifact ID `17370978654`, size 57,884,529 bytes, SHA-256 `93f3d8822364951d98b283f4e48d6f911293c0f9e4245a43449427aad224818e`, expires 2027-01-03 14:45:47 UTC. This is CI-debug signed and is for device testing only, not Play Store release.
+- Latest merged APK permission report artifact: `PKAdventure-android-permission-audit`, artifact ID `17370409982`. Downloaded and inspected report. It contains INTERNET, ACCESS_NETWORK_STATE, AD_ID / Google advertising identifier and Android AdServices attribution/topics permissions, WAKE_LOCK, FOREGROUND_SERVICE and the app's dynamic receiver permission. No camera, microphone, contacts, call-log, phone, location, SMS or broad-storage permission appeared. The permission validator passed on the real merged APK.
+- Godot and Android workflow results are successful for commit `df864349b61a32eced8d70df3f3c39eaf3532545`; no owner-signed release APK/AAB was produced by these debug workflows.
+
 ## Pending Tasks
 
 - [ ] Confirm merged APK permission audit output from Android run 50638998289; do not treat the parser fixture as a real APK audit.
