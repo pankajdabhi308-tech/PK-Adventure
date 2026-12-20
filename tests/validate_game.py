@@ -74,6 +74,7 @@ assert "architectures/arm64-v8a=true" in presets
 assert "func _animate_hero(" in player and "ArmLeft" in game and "ShoeRight" in game
 
 assert "func _make_patrol_enemy(" in game
+assert "var spike := CylinderMesh.new()" in game and "spike.top_radius = 0.0" in game, "Hazard spike must use a Godot-supported cone-shaped cylinder mesh"
 assert '"patrol_enemies"' in game
 assert "sin(Time.get_ticks_msec() * 0.0015 + phase)" in game
 assert "total_score += 100" in game
