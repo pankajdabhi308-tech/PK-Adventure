@@ -84,3 +84,13 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - 🔍 Needs Testing: camera-relative movement feel, hero facing orientation, touch ergonomics and actual gameplay still require physical Redmi Android 15 testing; CI source/import/smoke checks do not prove touch behavior.
 - ⏳ Pending: owner-signed Release APK remains blocked by the previously recorded malformed Base64 value in private secret `PK_ADVENTURE_KEYSTORE_BASE64`. Preserve the original signing identity; do not bypass validation or generate a replacement key.
 - ⏳ Pending: physical-device QA and Play Store preparation/publication approvals.
+
+## V3 continuation — hero facing improvement — 2026-12-20
+
+- Gameplay commit: `312c8fb48ac08a9195ded5bdea0ccc67baca9691` — added smooth yaw interpolation so the cartoon hero turns toward the current movement direction.
+- Test commit: `715e275dc664b2bacf959832791dfc3796637358` — added source assertions for movement-facing yaw and smoothed rotation.
+- 🔍 Needs Testing: Godot validation #122 (run `50627171543`) and Android Debug APK build #117 (run `50627171509`) were queued for gameplay commit `312c8fb48ac08a9195ded5bdea0ccc67baca9691`.
+- 🔍 Needs Testing: Godot validation #123 (run `50627178381`) and Android Debug APK build #118 (run `50627178422`) were queued for latest test commit `715e275dc664b2bacf959832791dfc3796637358`.
+- Previous camera-relative movement evidence remains: validation #120 and Android Debug APK build #115 passed on test commit `962e88f3b5db6763c091f4e075f5e7c0a9f441e4`; see prior section for artifact IDs and sizes.
+- 🔍 Needs Testing: visual/physical confirmation that turning the hero while the camera is parented to the hero feels stable is still required on Redmi Android 15. Source assertions do not prove in-device camera feel.
+- ⏳ Pending: owner-signed Release APK remains blocked by the existing malformed Base64 content in private secret `PK_ADVENTURE_KEYSTORE_BASE64`; preserve the original signing key and identity.
