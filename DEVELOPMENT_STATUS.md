@@ -12,6 +12,9 @@ Branch: main
 - Previous Debug APK artifact: PKAdventure-debug-apk, artifact ID 17361664488, size 23,916,678 bytes, SHA-256 70ce60d0627f01ded9ce4b462c2db4d2ce7b30b44bccdb809bea650c4f06507f; expires 2027-01-03.
 - Package ID: com.pkadventure.game; versionName 1.0.0; versionCode 1.
 
+## Autonomous development reliability
+- Added `AUTONOMOUS_DEVELOPMENT.md` in commit b4235ae81e7ffd1e43ae1d695f67b36ee2c3d490. It defines a non-stalling task cycle, bounded retries, blocker isolation, evidence-based statuses, and security/release gates. It does not claim background execution or bypass owner/device/legal approvals.
+
 ## Gameplay / QA
 - ✅ Verified Complete: Godot 4.3 headless import/validation and main-scene smoke test on the previously verified source commit.
 - ✅ Verified Complete: automated source checks for the currently implemented progression and gameplay source markers on the previously verified source commit.
