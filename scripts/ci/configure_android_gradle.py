@@ -7,7 +7,7 @@ import shutil
 ROOT = Path(__file__).resolve().parents[2]
 ANDROID_ROOT = ROOT / "android" / "build"
 CONFIG = ANDROID_ROOT / "config.gradle"
-APP_DIR = ANDROID_ROOT / "app"
+APP_DIR = ANDROID_ROOT
 APP_GRADLE = APP_DIR / "build.gradle"
 MANIFEST = APP_DIR / "AndroidManifest.xml"
 BRIDGE_SOURCE = ROOT / "scripts" / "android" / "PKPrivacyOptionsPlugin.java"
