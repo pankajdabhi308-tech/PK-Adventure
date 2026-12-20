@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-20
 Branch: main
-Last commit: 897aaa15c61afa6634f4c795d5ec3780bcbd48a9
+Last commit: 2086f7c0f8d63a286e15d129a9acdaa7692a6311
 
 ## Completed Tasks (evidence)
 
@@ -42,7 +42,7 @@ Last commit: 897aaa15c61afa6634f4c795d5ec3780bcbd48a9
 
 ## New work recorded — 2026-12-20
 
-- [x] Wired the four startup-log classifier unit tests into both Godot project validation and Android APK workflows; these tests run on synthetic fixtures and do not fail current builds merely because the separately documented plugin startup crash is present. Commits: `8bc290dee0ad6e206a6f0c8838e2c5935d355312` and `897aaa15c61afa6634f4c795d5ec3780bcbd48a9`.
+- [x] Wired four startup-log classifier unit tests into both workflows; CI run 50639870696 shows all four passed.\n- [x] Wired actual Godot import/smoke log auditing into both workflows; native signal-11 and script errors now fail CI instead of being hidden by successful shell pipelines. Commits: `73759d63b670e63068d77938ddda31936f08a118` and `2086f7c0f8d63a286e15d129a9acdaa7692a6311`.\n- [x] Updated startup diagnostics with latest actual CI evidence and upstream source caveat in `docs/CI_STARTUP_DIAGNOSTICS.md`.
 
 - [x] Re-reviewed the latest main-branch Godot CI log (run 50639530485) and confirmed the signal-11 marker and repeated dummy-renderer diagnostics persist even though Actions reports success.
 - [x] Inspected the pinned upstream AdMob v4.3.1 editor source. Its `admob.gd` calls `BinaryInstaller.install_missing_binaries_sync()` from `_enter_tree()`; its iOS handler auto-starts installation when the iOS package is missing. This narrows the trigger to synchronous missing-binary setup, but does not prove the exact native crash cause. Evidence documented in `docs/CI_STARTUP_DIAGNOSTICS.md`.
@@ -85,7 +85,7 @@ Last commit: 897aaa15c61afa6634f4c795d5ec3780bcbd48a9
 - Earlier successful APK run 50632570902 also recorded above.
 
 ## Current GitHub Actions Status
-- Startup-log unit tests are now wired into both workflows. The commits 8bc290dee0ad6e206a6f0c8838e2c5935d355312 and 897aaa15c61afa6634f4c795d5ec3780bcbd48a9 triggered new CI runs; current results must be checked before calling them passed.\n
+- Godot run 50639870696 on commit eb62d45436a3208299baa4107d6cf721dcb10d66: success; all 4 startup audit unit tests passed, but raw log still shows signal 11 and renderer warnings. Android run 50639870659 remained in progress at last check, at Gradle template installation; no artifacts yet.\n- New actual-log audit enforcement commits 73759d63b670e63068d77938ddda31936f08a118 and 2086f7c0f8d63a286e15d129a9acdaa7692a6311 have triggered new runs; check latest results.- Startup-log unit tests are now wired into both workflows. The commits 8bc290dee0ad6e206a6f0c8838e2c5935d355312 and 897aaa15c61afa6634f4c795d5ec3780bcbd48a9 triggered new CI runs; current results must be checked before calling them passed.\n
 - Latest fully validated code commit: df864349b61a32eced8d70df3f3c39eaf3532545. Godot run 50639077301 and Android APK run 50639077270 both succeeded; real merged APK permission audit and both artifacts are verified.
 - Current main has advanced with diagnostics documentation commit `0c27f0ad8f11d4b83e1d4357d6994b1ba9fdedfa`. Godot run 50639409835 passed with the log issue documented above. Android run 50639409782 passed import, scene smoke test and source checks; later build/export steps were still running at last check.
 
