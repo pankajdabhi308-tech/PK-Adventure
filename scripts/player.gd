@@ -1,6 +1,7 @@
 extends CharacterBody3D
 
 signal fell_out
+signal jump_started
 
 @export var move_speed: float = 6.5
 @export var jump_velocity: float = 8.0
@@ -50,6 +51,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 	elif Input.is_action_just_pressed("jump"):
 		velocity.y = jump_velocity
+		jump_started.emit()
 	move_and_slide()
 	_animate_hero(delta, direction.length())
 	if global_position.y < -12.0:
@@ -59,11 +61,13 @@ func _physics_process(delta: float) -> void:
 
 func _animate_hero(delta: float, movement_amount: float) -> void:
 	animation_clock += delta * (9.0 if movement_amount > 0.1 and is_on_floor() else 3.0)
-	var swing := sin(animation_clock) * 0.48 if movement_amount > 0.1 and is_on_floor() else 0.0
+	var airborne := not is_on_floor()
+	var swing := sin(animation_clock) * 0.48 if movement_amount > 0.1 and not airborne else 0.0
+	var arm_lift := -0.72 if airborne else 0.0
 	if is_instance_valid(arm_left):
-		arm_left.rotation.z = -0.32 + swing
+		arm_left.rotation.z = -0.32 + swing + arm_lift
 	if is_instance_valid(arm_right):
-		arm_right.rotation.z = 0.32 - swing
+		arm_right.rotation.z = 0.32 - swing - arm_lift
 	var foot_lift := absf(sin(animation_clock)) * 0.16 if movement_amount > 0.1 and is_on_floor() else 0.0
 	if is_instance_valid(shoe_left):
 		shoe_left.position.y = -0.78 + foot_lift
