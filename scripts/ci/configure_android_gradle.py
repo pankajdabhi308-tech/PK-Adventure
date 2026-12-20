@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[2]
-CONFIG = ROOT / "android" / "build" / "app" / "config.gradle"
+CONFIG = ROOT / "android" / "build" / "config.gradle"
 if not CONFIG.is_file():
     raise SystemExit(f"Android Gradle template config is missing: {CONFIG}")
 
