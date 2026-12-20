@@ -5,7 +5,9 @@ const AudioManagerScript = preload("res://scripts/audio_manager.gd")
 var audio_manager: Node
 var player: CharacterBody3D
 var coin_count: int = 0
+var total_score: int = 0
 var coin_label: Label
+var score_label: Label
 var message_label: Label
 var restart_button: Button
 var timer_label: Label
@@ -162,6 +164,9 @@ func _make_coin(pos: Vector3) -> void:
 func _on_coin_body_entered(body: Node3D, coin: Area3D) -> void:
 	if body == player:
 		coin_count += 1
+		total_score += 10
+		score_label.text = "Score: %d" % total_score
+		_save_progress()
 		if is_instance_valid(audio_manager):
 			audio_manager.play_coin()
 		coin_label.text = "Coins: %d / 5" % coin_count
@@ -219,6 +224,7 @@ func _build_player() -> void:
 	player.set_script(PlayerScript)
 	player.position = Vector3(0, 1.2, 0)
 	player.connect("fell_out", Callable(self, "_on_player_fell"))
+	player.connect("jump_started", Callable(self, "_on_player_jumped"))
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.42
@@ -344,6 +350,9 @@ func _build_hud() -> void:
 	column.add_child(life_label)
 	coin_label = Label.new()
 	coin_label.text = "Coins: 0 / 5"
+	score_label = Label.new()
+	score_label.text = "Score: %d" % total_score
+	column.add_child(score_label)
 	level_label = Label.new()
 	level_label.text = "Level: %d / 3" % current_level
 	column.add_child(level_label)
@@ -445,6 +454,11 @@ func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, act
 	layer.add_child(button)
 
 
+
+func _on_player_jumped() -> void:
+	if is_instance_valid(audio_manager):
+		audio_manager.play_jump()
+
 func _on_player_fell() -> void:
 	if not level_completed:
 		_lose_life("You fell off the path! Watch your steps.")
@@ -499,6 +513,7 @@ func _load_progress() -> void:
 	var save := ConfigFile.new()
 	if save.load("user://pk_adventure_progress.cfg") == OK:
 		unlocked_level = clampi(int(save.get_value("progress", "unlocked_level", 1)), 1, 3)
+		total_score = maxi(int(save.get_value("progress", "total_score", 0)), 0)
 	current_level = clampi(int(save.get_value("progress", "selected_level", 1)), 1, unlocked_level)
 
 func _load_best_time() -> void:
@@ -510,9 +525,20 @@ func _save_best_time() -> void:
 	if best_time <= 0.0 or elapsed_seconds < best_time:
 		best_time = elapsed_seconds
 		var save := ConfigFile.new()
+		save.load("user://pk_adventure_progress.cfg")
 		save.set_value("level_%d" % current_level, "best_time", best_time)
 		save.set_value("progress", "unlocked_level", unlocked_level)
+		save.set_value("progress", "selected_level", current_level)
+		save.set_value("progress", "total_score", total_score)
 		save.save("user://pk_adventure_progress.cfg")
+
+func _save_progress() -> void:
+	var save := ConfigFile.new()
+	save.load("user://pk_adventure_progress.cfg")
+	save.set_value("progress", "unlocked_level", unlocked_level)
+	save.set_value("progress", "selected_level", current_level)
+	save.set_value("progress", "total_score", total_score)
+	save.save("user://pk_adventure_progress.cfg")
 
 func _best_time_text() -> String:
 	if best_time <= 0.0:
@@ -530,12 +556,8 @@ func _on_level_selected(index: int) -> void:
 	var selected_stage := level_select.get_item_id(index)
 	if selected_stage < 1 or selected_stage > unlocked_level:
 		return
-	var save := ConfigFile.new()
-	if save.load("user://pk_adventure_progress.cfg") != OK:
-		save = ConfigFile.new()
-	save.set_value("progress", "unlocked_level", unlocked_level)
-	save.set_value("progress", "selected_level", selected_stage)
-	save.save("user://pk_adventure_progress.cfg")
+	current_level = selected_stage
+	_save_progress()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
@@ -543,12 +565,8 @@ func _next_level() -> void:
 	if current_level >= 3:
 		return
 	unlocked_level = maxi(unlocked_level, current_level + 1)
-	var save := ConfigFile.new()
-	if save.load("user://pk_adventure_progress.cfg") != OK:
-		save = ConfigFile.new()
-	save.set_value("progress", "unlocked_level", unlocked_level)
-	save.set_value("progress", "selected_level", current_level + 1)
-	save.save("user://pk_adventure_progress.cfg")
+	current_level += 1
+	_save_progress()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
