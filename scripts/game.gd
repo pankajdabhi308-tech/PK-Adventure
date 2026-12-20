@@ -117,6 +117,13 @@ func _build_world() -> void:
 	var level_colors := [Color(0.30, 0.70, 0.32), Color(0.68, 0.42, 0.78), Color(0.92, 0.42, 0.24)]
 	var theme_color: Color = level_colors[clampi(current_level - 1, 0, level_colors.size() - 1)]
 	_box(self, Vector3(0, -5.0, 0), Vector3(90, 1, 90), Color(0.10, 0.42, 0.72), "Ocean Base")
+	# Distant low-poly mountain silhouettes frame the floating route without adding collision cost.
+	var mountain_colors := [Color(0.22, 0.39, 0.34), Color(0.34, 0.30, 0.48), Color(0.48, 0.28, 0.22)]
+	var mountain_color: Color = mountain_colors[clampi(current_level - 1, 0, mountain_colors.size() - 1)]
+	_make_mountain(Vector3(-13.0, 4.0, -7.0), 5.5, 9.0, mountain_color)
+	_make_mountain(Vector3(13.0, 4.8, -13.0), 6.5, 10.5, mountain_color.lightened(0.08))
+	_make_mountain(Vector3(-14.0, 3.5, -23.0), 5.0, 8.0, mountain_color.darkened(0.08))
+	_make_mountain(Vector3(12.0, 4.2, -31.0), 5.8, 9.5, mountain_color)
 	_box(self, Vector3(0, 0.0, 0), Vector3(8, 0.6, 8), theme_color, "Starting Island")
 	_box(self, Vector3(0, 0.0, -8), Vector3(8, 0.6, 7), theme_color.lightened(0.12), "Start Meadow")
 	_box(self, Vector3(0, 0.5, -17), Vector3(5, 0.6, 4), theme_color.darkened(0.08), "Cloud Platform")
@@ -149,6 +156,28 @@ func _build_world() -> void:
 		_make_hazard(Vector3(4.0, 1.82, -24.0))
 		_make_patrol_enemy(Vector3(1.5, 1.65, -21.5), 1.8)
 	_make_finish_trigger()
+
+func _make_mountain(pos: Vector3, radius: float, height: float, mountain_color: Color) -> void:
+	var mountain := MeshInstance3D.new()
+	mountain.name = "DistantMountain"
+	var mountain_mesh := CylinderMesh.new()
+	mountain_mesh.top_radius = 0.0
+	mountain_mesh.bottom_radius = radius
+	mountain_mesh.height = height
+	mountain.mesh = mountain_mesh
+	mountain.position = pos
+	mountain.material_override = _material(mountain_color)
+	add_child(mountain)
+	# Small pale summit gives the silhouette a readable, layered cartoon finish.
+	var summit := MeshInstance3D.new()
+	var summit_mesh := CylinderMesh.new()
+	summit_mesh.top_radius = 0.0
+	summit_mesh.bottom_radius = radius * 0.28
+	summit_mesh.height = height * 0.30
+	summit.mesh = summit_mesh
+	summit.position = pos + Vector3(0.0, height * 0.32, 0.0)
+	summit.material_override = _material(Color(0.88, 0.91, 0.94))
+	add_child(summit)
 
 func _make_tree(pos: Vector3, leaf_color: Color) -> void:
 	var trunk := MeshInstance3D.new()
