@@ -76,14 +76,26 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
 
-      - name: Export Android debug APK
+      - name: Install Android Gradle build template
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/pk-adventure-debug.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
-          godot --headless --verbose --path . --install-android-build-template --export-debug "Android" build/PKAdventure-debug.apk
+          godot --headless --verbose --path . --install-android-build-template --export-debug "Android" build/PKAdventure-bootstrap.apk
+          test -s build/PKAdventure-bootstrap.apk
+
+      - name: Configure Android SDK 36 in Godot 4.3 Gradle template
+        run: python3 scripts/ci/configure_android_gradle.py
+
+      - name: Export Android debug APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/pk-adventure-debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          godot --headless --verbose --path . --export-debug "Android" build/PKAdventure-debug.apk
           test -s build/PKAdventure-debug.apk
           file build/PKAdventure-debug.apk
 
