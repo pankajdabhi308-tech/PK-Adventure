@@ -180,3 +180,10 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - The first Gradle AdMob APK export succeeded and contained both ARM ABIs, minSdk 24, and the AdMob Android AARs, but the exported manifest still reported targetSdk 34 and compileSdk 34. The initial CI check correctly failed because Godot 4.3 reads the Gradle target override from `gradle_build/target_sdk`, not `version/target_sdk`; the template's compile SDK/build tools are separately configured in `android/build/app/config.gradle`.
 - Fix in progress: set `gradle_build/min_sdk=24` and `gradle_build/target_sdk=36`; after bootstrapping the Gradle template, patch its compileSdk/targetSdk/buildTools to 36/36/36.0.0 and perform the final APK export. Do not call target API 36 complete until the APK manifest and CI checks verify it.
 - Prior AdMob-enabled Gradle APK build evidence (pre-correction): Gradle build succeeded, APK size 159,208,517 bytes, both ARM ABIs present, APK v2 signature verified, package `com.pkadventure.game`, minSdk 24. It was not uploaded as a passing artifact because the required targetSdk 36 assertion failed; the run is therefore ❌ Failed for release-readiness validation.
+
+
+## UMP privacy-options API audit — 2026-12-20
+
+- Audited the pinned wrapper's Android implementation: its UMP bridge exposes consent-info update, load-consent-form and show-consent-form only. It does not expose Google's dedicated `showPrivacyOptionsForm` call or privacy-options requirement status.
+- Removed the misleading in-game `Privacy options` button rather than presenting the ordinary consent form as a compliant privacy-options entry point. Initial UMP consent refresh and required consent form remain in place; ad requests remain fail-closed unless consent is OBTAINED or NOT_REQUIRED.
+- ⏳ Production ads remain blocked until a native bridge exposes UMP privacy-options requirement status and `showPrivacyOptionsForm`, then that entry point is wired into the game and tested. Rewarded ads currently use Google's test unit only.
