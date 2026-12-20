@@ -2,9 +2,13 @@
 
 Last reviewed: 2026-12-20
 Branch: main
-Last commit: dd44c856c872811a734d97acf13bb31bea1454ef
+Last commit: a872568ffab346663239ec3df061d6e9aa7f1986
 
 ## Completed Tasks (evidence)
+
+- [x] Reviewed pinned Poing Studios AdMob v4.3.1 source samples and UMP GDScript wrappers; documented supported banner/interstitial/rewarded/UMP calls and confirmed the previously attempted privacy-options API is absent from this version: `docs/ADMOB_PLUGIN_API_AUDIT.md` (commit 18db5ac552956cbf3a3b0a5ce9476c288321b5a9).
+- [x] Added `tests/validate_admob_api.py` to guard supported API usage, fail-closed consent, reward callback guarding and exclusion of unsupported privacy-options methods (commit 0c337242ca73ba8abd8e823c053b795ec829174e).
+- [x] Wired AdMob API compatibility checks into both Godot and Android workflows (commits 61c6fd0ff038e3824861ed470c06c58186378241 and a872568ffab346663239ec3df061d6e9aa7f1986). CI results pending.
 
 - [x] Godot 4.3 headless import and project validation passed in GitHub Actions run 50633189947 (commit f5faf5ecdfc69c27d8854bf1c6863c8173f9a103).
 - [x] Game scene smoke test and gameplay/monetization source checks passed in run 50633189947.
@@ -17,7 +21,7 @@ Last commit: dd44c856c872811a734d97acf13bb31bea1454ef
 
 - [ ] Verify AdMob banner and interstitial runtime behavior on a real Android device; source checks are not runtime proof.
 - [ ] Verify rewarded-ad callback and consent-gating behavior on device.
-- [ ] Investigate a supported UMP privacy-options entry point for the pinned Godot 4.3 plugin; current wrapper did not expose the previously assumed API.
+- [ ] UMP privacy-options UI remains unavailable in pinned v4.3.1 GDScript wrapper; investigate native extension or later compatible plugin only after source verification.
 - [ ] Verify ad lifecycle, consent edge cases, and ad placement on device.
 - [ ] Complete release workflow and produce/validate a Play-Store-ready AAB.
 - [ ] Complete Play Store listing, privacy disclosures, target audience and policy declarations.
@@ -50,8 +54,8 @@ Last commit: dd44c856c872811a734d97acf13bb31bea1454ef
 
 ## Next 5 Tasks
 
-1. Confirm latest APK build completion, archive/signature checks and uploaded artifact.
-2. Verify the pinned AdMob plugin's exact banner/interstitial/rewarded APIs from source and official plugin documentation.
+1. Confirm latest Godot and Android CI results for the API audit changes.
+2. Confirm latest APK build completion, archive/signature checks and uploaded artifact.
 3. Audit Android merged manifest and permissions for least privilege using the built APK.
-4. Review UMP consent implementation against supported pinned plugin/native APIs; avoid unsupported calls.
+4. Research a supported privacy-options route without calling APIs absent from v4.3.1.
 5. Prepare release/AAB readiness checks without accessing or changing owner signing secrets.
