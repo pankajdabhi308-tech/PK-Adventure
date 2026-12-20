@@ -142,3 +142,27 @@ func _release_rewarded_ad() -> void:
 		_rewarded_ad.destroy()
 	_rewarded_ad = null
 	_rewarded_showing = false
+
+
+func can_show_privacy_options() -> bool:
+	if OS.get_name() != "Android" or not _native_admob_available():
+		return false
+	return (
+		UserMessagingPlatform.consent_information.get_privacy_options_requirement_status()
+		== ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+	)
+
+func show_privacy_options() -> bool:
+	if not can_show_privacy_options():
+		return false
+	UserMessagingPlatform.show_privacy_options_form(_on_privacy_options_dismissed)
+	return true
+
+func _on_privacy_options_dismissed(error: FormError) -> void:
+	if error:
+		push_warning("PK Adventure: privacy options form failed: %s" % error.message)
+		return
+	# Consent choices may have changed. Re-evaluate the state before any
+	# subsequent ad request; never assume the previous consent remains valid.
+	_consent_ready = false
+	_complete_consent_flow()
