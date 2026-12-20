@@ -1,6 +1,8 @@
 extends Node3D
 
 const PlayerScript = preload("res://scripts/player.gd")
+const AudioManagerScript = preload("res://scripts/audio_manager.gd")
+var audio_manager: Node
 var player: CharacterBody3D
 var coin_count: int = 0
 var coin_label: Label
@@ -19,6 +21,7 @@ func _ready() -> void:
 	_build_player()
 	_build_camera()
 	_build_hud()
+	_build_audio()
 
 func _process(delta: float) -> void:
 	if not level_completed and not get_tree().paused:
@@ -137,6 +140,8 @@ func _make_coin(pos: Vector3) -> void:
 func _on_coin_body_entered(body: Node3D, coin: Area3D) -> void:
 	if body == player:
 		coin_count += 1
+		if is_instance_valid(audio_manager):
+			audio_manager.play_coin()
 		coin_label.text = "Coins: %d / 5" % coin_count
 		coin.queue_free()
 		if coin_count >= 5:
@@ -258,6 +263,11 @@ func _build_player() -> void:
 		player.add_child(shoe)
 
 	add_child(player)
+
+func _build_audio() -> void:
+	audio_manager = AudioManagerScript.new()
+	audio_manager.name = "AudioManager"
+	add_child(audio_manager)
 
 func _build_camera() -> void:
 	var camera := Camera3D.new()
