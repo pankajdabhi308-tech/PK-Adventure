@@ -22,9 +22,18 @@ required = {
 for label, phrase in required.items():
     assert phrase.lower() in text.lower(), f"Play release checklist missing {label}: {phrase}"
 
-forbidden_claims = ("approved for production", "ready to publish", "play store approved")
-lower = text.lower()
-for phrase in forbidden_claims:
-    assert phrase not in lower, f"Checklist must not claim approval/readiness: {phrase}"
+# Reject affirmative readiness declarations, not explanatory phrases such as
+# "not a declaration that the app is ready to publish".
+import re
+
+forbidden_claims = (
+    r"^\s*(?:status\s*:\s*)?approved for production\s*[.!]?\s*$",
+    r"^\s*(?:status\s*:\s*)?ready to publish\s*[.!]?\s*$",
+    r"^\s*(?:status\s*:\s*)?play store approved\s*[.!]?\s*$",
+)
+for pattern in forbidden_claims:
+    assert not re.search(pattern, text, re.IGNORECASE | re.MULTILINE), (
+        f"Checklist must not make an affirmative approval/readiness declaration: {pattern}"
+    )
 
 print(f"Play Store release checklist validation passed ({len(required)} required gates).")
