@@ -59,6 +59,9 @@ func _physics_process(delta: float) -> void:
 		direction = direction.normalized()
 	velocity.x = direction.x * move_speed
 	velocity.z = direction.z * move_speed
+	if direction.length_squared() > 0.01:
+		var target_yaw := atan2(-direction.x, -direction.z)
+		global_rotation.y = lerp_angle(global_rotation.y, target_yaw, minf(delta * 10.0, 1.0))
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	elif Input.is_action_just_pressed("jump"):
