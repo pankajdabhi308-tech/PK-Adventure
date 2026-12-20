@@ -7,8 +7,8 @@ import sys
 from pathlib import Path
 
 FATAL_PATTERNS = (
-    re.compile(r"Program crashed with signal\\s+\\d+", re.IGNORECASE),
-    re.compile(r"handle_crash:\\s*Program crashed", re.IGNORECASE),
+    re.compile(r"Program crashed with signal\s+\d+", re.IGNORECASE),
+    re.compile(r"handle_crash:\s*Program crashed", re.IGNORECASE),
     re.compile(r"Segmentation fault|SIGSEGV", re.IGNORECASE),
 )
 SCRIPT_ERROR_PATTERNS = (
@@ -17,7 +17,7 @@ SCRIPT_ERROR_PATTERNS = (
     re.compile(r"Failed to load script", re.IGNORECASE),
 )
 RENDERER_WARNING_PATTERNS = (
-    re.compile(r'ERROR:\\s*Parameter "m" is null\\.'),
+    re.compile(r'ERROR:\s*Parameter "m" is null\.'),
     re.compile(r"mesh_get_surface_count.*dummy/storage/mesh_storage", re.IGNORECASE),
     re.compile(r"ObjectDB instances leaked at exit", re.IGNORECASE),
 )
@@ -38,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"MISSING: {path}", file=sys.stderr)
             return 1
         contents.append(path.read_text(encoding="utf-8", errors="replace"))
-    fatal, script, renderer = classify("\\n".join(contents))
+    fatal, script, renderer = classify("\n".join(contents))
     for label, rows in (("FATAL", fatal), ("SCRIPT_ERROR", script), ("RENDERER_DIAGNOSTIC", renderer)):
         for row in rows:
             print(f"{label}: {row}")
