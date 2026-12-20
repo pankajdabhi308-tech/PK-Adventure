@@ -420,7 +420,7 @@ The CI fixture correction and exact-commit Godot/debug APK validation above comp
 - Owner Redmi gameplay test remains a mandatory later gate; all gameplay changes remain frozen.
 
 
-## Authoritative task tracker — VERSION 1.1 — 2026-12-20
+## Authoritative task tracker — VERSION 1.3 — 2026-12-20
 
 This section supersedes earlier "17-item plan" and "16 items remain" snapshots above. Task accounting follows the owner's 17-task master command. Two tasks are now fully satisfied by committed source-audit documentation and native implementation plus CI evidence; they are removed from the open list. Historical entries above are retained as audit history, not current status.
 
@@ -442,7 +442,7 @@ This section supersedes earlier "17-item plan" and "16 items remain" snapshots a
 ### Current authoritative totals
 
 - Initial completed tasks: 18
-- Newly completed in VERSION 1.1: 3
+- Newly completed through VERSION 1.3: 3
 - Total completed: 21
 - Initial remaining tasks: 17
 - Remaining tasks now: 14
