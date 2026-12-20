@@ -52,6 +52,7 @@ jobs:
           python3 tests/validate_ads.py
           python3 tests/validate_admob_api.py
           python3 tests/validate_android_config.py
+          python3 tests/validate_play_store_checklist.py
 
       - name: Audit actual Godot startup logs
         if: always()
