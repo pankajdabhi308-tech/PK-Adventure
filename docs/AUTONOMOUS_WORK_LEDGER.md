@@ -42,7 +42,9 @@ Last commit: 2086f7c0f8d63a286e15d129a9acdaa7692a6311
 
 ## New work recorded — 2026-12-20
 
-- [x] Wired four startup-log classifier unit tests into both workflows; CI run 50639870696 shows all four passed.\n- [x] Wired actual Godot import/smoke log auditing into both workflows; native signal-11 and script errors now fail CI instead of being hidden by successful shell pipelines. Commits: `73759d63b670e63068d77938ddda31936f08a118` and `2086f7c0f8d63a286e15d129a9acdaa7692a6311`.\n- [x] Updated startup diagnostics with latest actual CI evidence and upstream source caveat in `docs/CI_STARTUP_DIAGNOSTICS.md`.
+- [x] Wired four startup-log classifier unit tests into both workflows; CI run 50639870696 shows all four passed.
+- [x] Wired actual Godot import/smoke log auditing into both workflows; native signal-11 and script errors now fail CI instead of being hidden by successful shell pipelines. Commits: `73759d63b670e63068d77938ddda31936f08a118` and `2086f7c0f8d63a286e15d129a9acdaa7692a6311`.
+- [x] Updated startup diagnostics with latest actual CI evidence and upstream source caveat in `docs/CI_STARTUP_DIAGNOSTICS.md`.
 
 - [x] Re-reviewed the latest main-branch Godot CI log (run 50639530485) and confirmed the signal-11 marker and repeated dummy-renderer diagnostics persist even though Actions reports success.
 - [x] Inspected the pinned upstream AdMob v4.3.1 editor source. Its `admob.gd` calls `BinaryInstaller.install_missing_binaries_sync()` from `_enter_tree()`; its iOS handler auto-starts installation when the iOS package is missing. This narrows the trigger to synchronous missing-binary setup, but does not prove the exact native crash cause. Evidence documented in `docs/CI_STARTUP_DIAGNOSTICS.md`.
@@ -85,18 +87,15 @@ Last commit: 2086f7c0f8d63a286e15d129a9acdaa7692a6311
 - Earlier successful APK run 50632570902 also recorded above.
 
 ## Current GitHub Actions Status
-- Godot run 50639870696 on commit eb62d45436a3208299baa4107d6cf721dcb10d66: success; all 4 startup audit unit tests passed, but raw log still shows signal 11 and renderer warnings. Android run 50639870659 remained in progress at last check, at Gradle template installation; no artifacts yet.\n- New actual-log audit enforcement commits 73759d63b670e63068d77938ddda31936f08a118 and 2086f7c0f8d63a286e15d129a9acdaa7692a6311 have triggered new runs; check latest results.- Startup-log unit tests are now wired into both workflows. The commits 8bc290dee0ad6e206a6f0c8838e2c5935d355312 and 897aaa15c61afa6634f4c795d5ec3780bcbd48a9 triggered new CI runs; current results must be checked before calling them passed.\n
-- Latest fully validated code commit: df864349b61a32eced8d70df3f3c39eaf3532545. Godot run 50639077301 and Android APK run 50639077270 both succeeded; real merged APK permission audit and both artifacts are verified.
-- Current main has advanced with diagnostics documentation commit `0c27f0ad8f11d4b83e1d4357d6994b1ba9fdedfa`. Godot run 50639409835 passed with the log issue documented above. Android run 50639409782 passed import, scene smoke test and source checks; later build/export steps were still running at last check.
 
-- Latest Godot validation: success, run 50633494184.
-- Latest Android APK build: success, run 50633494165; APK artifact 17369336577 is available until 2027-01-03.
-- The Android workflow confirmed package com.pkadventure.game, min SDK 24, target SDK 36, APK archive integrity, required game files/ABIs and v2 signature.
+- Godot run 50639870696 on commit eb62d45436a3208299baa4107d6cf721dcb10d66: Actions success; all four startup audit unit tests passed. Raw logs still contain the signal-11 crash marker and dummy-renderer/ObjectDB diagnostics.
+- Android run 50639870659 on commit eb62d45436a3208299baa4107d6cf721dcb10d66 was still running at the Gradle template installation step at last inspection; it was subsequently cancelled by newer pushes. No artifact was uploaded.
+- Actual-log audit enforcement was added in commits 73759d63b670e63068d77938ddda31936f08a118 and 2086f7c0f8d63a286e15d129a9acdaa7692a6311. New runs on 9e09611619f17f6c6f3a890e9e2982300c59cc3e were queued at last inspection; check these results before claiming success.
 
 ## Next 5 Tasks
 
-1. Investigate and isolate the headless Godot signal-11 crash associated in logs with the AdMob editor plugin's iOS install message.
-2. Classify the dummy-renderer mesh errors and add reliable CI crash/error detection after determining which messages are actionable.
-3. Confirm Android run 50639409782 completes APK export, signature, permission audit and artifact upload.
-4. Verify a supported UMP privacy-options implementation path without using methods absent from the pinned v4.3.1 wrapper.
-5. Run owner-signed APK/AAB only after owner securely configures signing secrets; prepare Play Store declarations with owner approval.
+1. Inspect latest actual-log audit CI runs and confirm signal-11 markers now fail the correct workflows.
+2. Isolate the AdMob editor plugin's missing-binary startup behavior without removing Android export integration.
+3. Classify dummy-renderer mesh/ObjectDB diagnostics and establish whether they are headless-only.
+4. Confirm Android APK export, signature, merged permission audit and artifact upload after startup is clean.
+5. Verify UMP privacy-options support and complete owner-signed AAB only after owner configures signing secrets.
