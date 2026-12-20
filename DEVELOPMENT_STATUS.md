@@ -8,7 +8,7 @@ Branch: main
 - Latest gameplay change: 39306f1e95d68e9c436d2abb2a91ad6e54495be5 — added right-side touchscreen drag camera orbit and pitch control, plus desktop right-drag support.
 - Automated source test update: 870d3a0df4a4e126ee4cf28bd17286606b868753 — added assertions for touch-camera input and pitch clamping.
 - Godot validation #104 (run 50620690178), #105 (run 50620696902), and #106 (run 50620718507) completed successfully. Their Parse/import, main-scene smoke test, gameplay source checks and source archive steps all passed.
-- Previous verified Godot validation #102, run ID 50617441724, and Android Debug APK build #97, run ID 50617441704, passed on commit 81487b1289fe718f0c543f6d41d32fa627065949. New Godot validations #104–#106 passed for the touchscreen camera change; Android APK builds #99–#101 were still running at this inspection.
+- Previous verified Godot validation #102, run ID 50617441724, and Android Debug APK build #97, run ID 50617441704, passed on commit 81487b1289fe718f0c543f6d41d32fa627065949. New Godot validations #104–#106 passed for the touchscreen camera change; Android APK build #101 (run 50620718495) subsequently passed all steps, including export, APK integrity/package/signature verification and artifact upload.
 - Previous Debug APK artifact: PKAdventure-debug-apk, artifact ID 17361664488, size 23,916,678 bytes, SHA-256 70ce60d0627f01ded9ce4b462c2db4d2ce7b30b44bccdb809bea650c4f06507f; expires 2027-01-03.
 - Package ID: com.pkadventure.game; versionName 1.0.0; versionCode 1.
 
@@ -30,8 +30,10 @@ Branch: main
 - Preserve the original owner JKS and signing identity. Once the previously communicated owner-side secret correction is made, rerun the release workflow and verify keystore alias, APK integrity, package ID, signer certificate and artifact.
 - Do not send keystore, password, alias or Base64 text in chat.
 
+- Latest documentation-only workflow runs triggered by the autonomous protocol commit are queued; they do not change game binaries.
+
 ## Remaining delivery
-- 🔍 Needs Testing: Android Debug APK build #101 (run 50620718495) is still in progress; wait for APK export, archive/package/signature verification and artifact upload.
+- ✅ Verified Complete: Android Debug APK build #101 (run 50620718495) passed export, APK archive/package/signature checks and upload. Artifact ID 17364006766; size 23,917,093 bytes; SHA-256 7deec6ea23aa2e8b1ba9bfddd60bb121646ffb25574c7f4ed009e6a18ad0f9ef; expires 2027-01-03. This is CI debug-signed, not owner-signed.
 - ⏳ Produce an owner-signed Release APK using the original signing identity.
 - ⏳ Verify the release APK ZIP integrity, package ID, signer certificate and uploaded artifact.
 - 🔍 Needs Testing: install and test on Redmi Android 15; compare signer certificate with any prior owner-signed installation before updating.
