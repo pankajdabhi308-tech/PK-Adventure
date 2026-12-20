@@ -6,9 +6,12 @@ apk = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/PKAdventure-debug.
 assert apk.is_file() and apk.stat().st_size > 1_000_000, "APK missing or unexpectedly small"
 
 with zipfile.ZipFile(apk) as archive:
+    names = archive.namelist()
+    assert len(names) == len(set(names)), "APK contains duplicate ZIP member paths"
+    assert all(not name.startswith("/") and ".." not in Path(name).parts for name in names), "APK contains an unsafe ZIP member path"
     bad_member = archive.testzip()
     assert bad_member is None, f"Corrupt APK member: {bad_member}"
-    members = set(archive.namelist())
+    members = set(names)
 
 required = {
     "AndroidManifest.xml",
