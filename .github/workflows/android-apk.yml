@@ -73,6 +73,7 @@ jobs:
           python3 tests/validate_admob_api.py
           python3 tests/validate_privacy_options_bridge.py
           python3 tests/validate_play_store_checklist.py
+          python3 tests/validate_google_ads_data_safety.py --docs-only
           python3 -m unittest discover -s tests -p 'test_android_permission_policy.py' -v
           python3 -m unittest discover -s tests -p 'test_android_artifact_validation.py' -v
           python3 tests/validate_repository_secrets.py
@@ -166,6 +167,7 @@ jobs:
         run: |
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions build/PKAdventure-debug.apk | tee build/manifest-permissions.txt
           python3 tests/validate_apk_permissions.py build/manifest-permissions.txt
+          python3 tests/validate_google_ads_data_safety.py
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
