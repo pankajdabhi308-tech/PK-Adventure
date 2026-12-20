@@ -109,7 +109,7 @@ func _build_world() -> void:
 	_box(self, Vector3(0, 0.5, -17), Vector3(5, 0.6, 4), theme_color.darkened(0.08), "Cloud Platform")
 	_box(self, Vector3(3, 1.1, -23), Vector3(5, 0.6, 4), theme_color.lightened(0.25), "Sunset Platform")
 	_box(self, Vector3(0, 0.2, -30), Vector3(8, 0.6, 6), theme_color, "Finish Meadow")
-	var tree_color := [Color(0.12, 0.48, 0.2), Color(0.28, 0.34, 0.68), Color(0.72, 0.25, 0.12)][clampi(current_level - 1, 0, 2)]
+	var tree_color: Color = [Color(0.12, 0.48, 0.2), Color(0.28, 0.34, 0.68), Color(0.72, 0.25, 0.12)][clampi(current_level - 1, 0, 2)]
 	_make_tree(Vector3(-3.0, 0.3, -1.5), tree_color)
 	_make_tree(Vector3(3.0, 0.3, -1.5), tree_color)
 	_make_tree(Vector3(-3.0, 0.3, -8.0), tree_color)
@@ -198,7 +198,8 @@ func _make_hazard(pos: Vector3) -> void:
 	hazard.name = "FriendlyResetHazard"
 	hazard.position = pos
 	var visual := MeshInstance3D.new()
-	var spike := ConeMesh.new()
+	var spike := CylinderMesh.new()
+	spike.top_radius = 0.0
 	spike.bottom_radius = 0.48
 	spike.height = 0.9
 	visual.mesh = spike
