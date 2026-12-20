@@ -16,7 +16,7 @@ class RepositorySecretAuditTests(unittest.TestCase):
         self.assertEqual(audit_tracked_files(files), [])
 
     def test_rejects_private_key_pem(self):
-        files = {"private.pem": b"-----BEGIN PRIVATE KEY-----\nexample"}
+        files = {"private.pem": b"-" * 5 + b"BEGIN PRIVATE KEY" + b"-" * 5 + b"\\nexample"}
         self.assertTrue(audit_tracked_files(files))
 
     def test_rejects_github_token_signature(self):
@@ -33,6 +33,10 @@ class RepositorySecretAuditTests(unittest.TestCase):
 
     def test_rejects_openrouter_key_signature(self):
         files = {"settings.txt": b"sk-or-v1-" + b"a" * 48}
+        self.assertTrue(audit_tracked_files(files))
+
+    def test_scans_credentials_after_two_megabytes(self):
+        files = {"large_asset.txt": b"x" * 2_000_001 + b"AKIA" + b"1234567890ABCDEF"}
         self.assertTrue(audit_tracked_files(files))
 
 

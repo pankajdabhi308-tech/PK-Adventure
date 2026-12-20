@@ -24,7 +24,7 @@ def audit_tracked_files(files: dict[str, bytes]) -> list[str]:
         if path.suffix.lower() in FORBIDDEN_EXTENSIONS:
             findings.append(f"{name}: signing/credential file extension is not allowed")
             continue
-        sample = content[:2_000_000].decode("utf-8", errors="ignore")
+        sample = content.decode("utf-8", errors="ignore")
         for pattern in SECRET_PATTERNS:
             if pattern.search(sample):
                 findings.append(f"{name}: matched a private-key or credential signature")
