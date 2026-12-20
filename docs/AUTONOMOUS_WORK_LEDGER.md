@@ -2,7 +2,7 @@
 
 Last reviewed: 2026-12-20
 Branch: main
-Last commit: 0c27f0ad8f11d4b83e1d4357d6994b1ba9fdedfa
+Last commit: 28f8c871cc97097b09efba5b11160636e2112dd0
 
 ## Completed Tasks (evidence)
 
@@ -40,11 +40,19 @@ Last commit: 0c27f0ad8f11d4b83e1d4357d6994b1ba9fdedfa
 - Later Godot validation run `50639409835` succeeded on commit `d0f96d988be0506698c48fa75e36eaf087c9583b`, but log inspection found a native Godot signal-11 crash report during AdMob editor plugin import and repeated dummy-renderer mesh errors during headless scene smoke test. Actions did not fail because the workflow only greps script parse errors. See `docs/CI_STARTUP_DIAGNOSTICS.md`; root cause and real-device impact are unconfirmed.
 - Android APK run `50639409782` on commit `d0f96d988be0506698c48fa75e36eaf087c9583b` passed import, smoke-test and source-check steps; Gradle/export/artifact steps were still running when reviewed.
 
+## New work recorded — 2026-12-20
+
+- [x] Re-reviewed the latest main-branch Godot CI log (run 50639530485) and confirmed the signal-11 marker and repeated dummy-renderer diagnostics persist even though Actions reports success.
+- [x] Inspected the pinned upstream AdMob v4.3.1 editor source. Its `admob.gd` calls `BinaryInstaller.install_missing_binaries_sync()` from `_enter_tree()`; its iOS handler auto-starts installation when the iOS package is missing. This narrows the trigger to synchronous missing-binary setup, but does not prove the exact native crash cause. Evidence documented in `docs/CI_STARTUP_DIAGNOSTICS.md`.
+- [x] Added `tests/validate_godot_startup_log.py` to classify native crash markers, script errors, and dummy-renderer diagnostics separately. Kept it out of workflows until the plugin startup behavior is safely isolated, so current Android build validation is not deliberately blocked.
+- [x] Added `tests/test_startup_log_audit.py`; local Python unittest run passed 4/4 cases against the committed validator/test contents.
+
 ## Pending Tasks
 
 - [ ] Execute the new AAB export and signed bundle validation in the owner release workflow after the owner signing secrets are securely configured.
 
-- [ ] Investigate the Godot headless import signal-11 crash and dummy-renderer mesh errors recorded in `docs/CI_STARTUP_DIAGNOSTICS.md`; do not touch gameplay scenes before owner testing.
+- [ ] Isolate the AdMob editor plugin's synchronous missing-binary startup path and resolve the signal-11 crash without disabling required Android export integration.
+- [ ] Determine whether dummy-renderer mesh diagnostics are headless-only or indicate a scene/resource issue; no gameplay scene edits before owner testing.
 - [ ] Verify AdMob banner and interstitial runtime behavior on a real Android device; source checks are not runtime proof.
 - [ ] Verify rewarded-ad callback and consent-gating behavior on device.
 - [ ] UMP privacy-options UI remains unavailable in pinned v4.3.1 GDScript wrapper; investigate native extension or later compatible plugin only after source verification.
