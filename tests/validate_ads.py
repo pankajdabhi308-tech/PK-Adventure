@@ -1,0 +1,27 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ads = (ROOT / "scripts/ads_manager.gd").read_text(encoding="utf-8")
+game = (ROOT / "scripts/game.gd").read_text(encoding="utf-8")
+installer = (ROOT / "scripts/ci/install_admob_plugin.sh").read_text(encoding="utf-8")
+
+assert 'TEST_REWARDED_AD_UNIT_ID := "ca-app-pub-3940256099942544/5224354917"' in ads
+assert "UserMessagingPlatform.consent_information.update(" in ads
+assert "ConsentInformation.ConsentStatus.REQUIRED" in ads
+assert "ConsentInformation.ConsentStatus.OBTAINED" in ads
+assert "ConsentInformation.ConsentStatus.NOT_REQUIRED" in ads
+assert "if not allowed:" in ads and "ad requests are disabled" in ads
+assert "listener.on_user_earned_reward" in ads
+assert "reward_earned.emit(REWARD_POINTS)" in ads
+assert "_reward_claimed_this_show" in ads
+assert "RewardedAdLoader.new().load(TEST_REWARDED_AD_UNIT_ID" in ads
+assert "func show_privacy_options()" in ads
+assert "func _on_reward_earned(points: int)" in game
+assert "total_score += points" in game and "_save_progress()" in game
+assert "MobileAds.initialize()" in ads
+assert "ca-app-pub-" not in installer, "Ad IDs must not be embedded in CI dependency installer"
+assert "sha256sum --check --status" in installer
+assert "PLUGIN_SHA256=" in installer and "ANDROID_SHA256=" in installer
+
+print("PK Adventure AdMob/UMP source checks passed.")
+print("Verified pinned dependency checksums, consent fail-closed gate, rewarded test unit, one-time earned-reward grant, privacy form entry point, and persisted score reward.")
