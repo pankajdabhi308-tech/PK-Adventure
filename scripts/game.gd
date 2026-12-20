@@ -29,6 +29,7 @@ var game_started: bool = false
 var damage_cooldown: float = 0.0
 var reward_ad_button: Button
 var ads_status_label: Label
+var privacy_options_button: Button
 
 func _ready() -> void:
 	_load_progress()
@@ -513,8 +514,8 @@ func _build_start_menu(layer: CanvasLayer) -> void:
 	start_menu.anchor_bottom = 0.5
 	start_menu.offset_left = -190
 	start_menu.offset_right = 190
-	start_menu.offset_top = -155
-	start_menu.offset_bottom = 155
+	start_menu.offset_top = -180
+	start_menu.offset_bottom = 180
 	layer.add_child(start_menu)
 	var menu_column := VBoxContainer.new()
 	menu_column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -545,11 +546,29 @@ func _build_start_menu(layer: CanvasLayer) -> void:
 	ads_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ads_status_label.visible = OS.get_name() == "Android"
 	menu_column.add_child(ads_status_label)
+	privacy_options_button = Button.new()
+	privacy_options_button.text = "PRIVACY OPTIONS"
+	privacy_options_button.visible = false
+	privacy_options_button.pressed.connect(_on_privacy_options_pressed)
+	menu_column.add_child(privacy_options_button)
+	AdsManager.privacy_options_availability_changed.connect(_on_privacy_options_availability_changed)
+	_on_privacy_options_availability_changed(AdsManager.is_privacy_options_required())
 	AdsManager.rewarded_ad_loaded.connect(_on_rewarded_ad_loaded)
 	AdsManager.rewarded_ad_failed.connect(_on_rewarded_ad_failed)
 	AdsManager.reward_earned.connect(_on_reward_earned)
 	if AdsManager.is_rewarded_ad_ready():
 		_on_rewarded_ad_loaded()
+
+func _on_privacy_options_availability_changed(required: bool) -> void:
+	if is_instance_valid(privacy_options_button):
+		privacy_options_button.visible = OS.get_name() == "Android" and required
+
+
+func _on_privacy_options_pressed() -> void:
+	if not AdsManager.show_privacy_options_form():
+		if is_instance_valid(ads_status_label):
+			ads_status_label.text = "Privacy options are not available right now."
+
 
 func _on_rewarded_ad_loaded() -> void:
 	if is_instance_valid(reward_ad_button):
