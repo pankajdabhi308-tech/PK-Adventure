@@ -173,3 +173,10 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - 🔍 Needs Testing: actual UMP form display, rewarded ad playback/reward callback, privacy options, and no-ad fallback on a physical Android device.
 - ⏳ Pending: Banner and interstitial integration; production AdMob App ID/ad units and policy configuration require owner AdMob account setup. Ads are not earning revenue while using test IDs.
 - References: Poing Studios Godot 4.3 setup/rewarded docs; Google UMP Android requirements; Google Play new-app target API 36 requirement effective 2026-08-31.
+
+
+## Android API 36 correction — 2026-12-20
+
+- The first Gradle AdMob APK export succeeded and contained both ARM ABIs, minSdk 24, and the AdMob Android AARs, but the exported manifest still reported targetSdk 34 and compileSdk 34. The initial CI check correctly failed because Godot 4.3 reads the Gradle target override from `gradle_build/target_sdk`, not `version/target_sdk`; the template's compile SDK/build tools are separately configured in `android/build/app/config.gradle`.
+- Fix in progress: set `gradle_build/min_sdk=24` and `gradle_build/target_sdk=36`; after bootstrapping the Gradle template, patch its compileSdk/targetSdk/buildTools to 36/36/36.0.0 and perform the final APK export. Do not call target API 36 complete until the APK manifest and CI checks verify it.
+- Prior AdMob-enabled Gradle APK build evidence (pre-correction): Gradle build succeeded, APK size 159,208,517 bytes, both ARM ABIs present, APK v2 signature verified, package `com.pkadventure.game`, minSdk 24. It was not uploaded as a passing artifact because the required targetSdk 36 assertion failed; the run is therefore ❌ Failed for release-readiness validation.
