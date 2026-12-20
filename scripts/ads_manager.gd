@@ -119,12 +119,10 @@ func _complete_consent_flow() -> void:
 
 
 func is_privacy_options_required() -> bool:
-	var bridge_available := is_instance_valid(_privacy_options_plugin)
-	var requirement_status := (
-		_privacy_options_plugin.get_privacy_options_requirement_status()
-		if bridge_available
-		else ConsentPolicy.STATUS_UNKNOWN
-	)
+	var bridge_available: bool = is_instance_valid(_privacy_options_plugin)
+	var requirement_status: int = ConsentPolicy.STATUS_UNKNOWN
+	if bridge_available:
+		requirement_status = int(_privacy_options_plugin.get_privacy_options_requirement_status())
 	return ConsentPolicy.is_privacy_options_required(
 		_consent_info_updated,
 		bridge_available,
@@ -133,8 +131,10 @@ func is_privacy_options_required() -> bool:
 
 
 func can_request_ads() -> bool:
-	var bridge_available := is_instance_valid(_privacy_options_plugin)
-	var ump_allows_ads := bridge_available and _privacy_options_plugin.can_request_ads()
+	var bridge_available: bool = is_instance_valid(_privacy_options_plugin)
+	var ump_allows_ads: bool = false
+	if bridge_available:
+		ump_allows_ads = bool(_privacy_options_plugin.can_request_ads())
 	return ConsentPolicy.can_request_ads(
 		_consent_info_updated,
 		bridge_available,
