@@ -38,6 +38,20 @@ func _ready() -> void:
 	_build_audio()
 	player.set_physics_process(false)
 
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_APPLICATION_FOCUS_OUT:
+		return
+	# Android may not deliver button_up when the app is backgrounded.
+	# Release every virtual action so movement/jump cannot remain stuck.
+	for action in ["move_left", "move_right", "move_forward", "move_back", "jump"]:
+		Input.action_release(action)
+	# Pause safely on app switch/lock; the always-processing pause button
+	# remains available when the owner returns to resume explicitly.
+	if game_started and not level_completed and not get_tree().paused:
+		get_tree().paused = true
+		if is_instance_valid(pause_button):
+			pause_button.text = "Resume"
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Drag on the right half of the screen to orbit the third-person camera.
 	# The left half remains available for the movement touch controls.
