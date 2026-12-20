@@ -198,6 +198,8 @@ func _make_hazard(pos: Vector3) -> void:
 func _on_hazard_body_entered(body: Node3D) -> void:
 	if body != player or level_completed:
 		return
+	if is_instance_valid(audio_manager):
+		audio_manager.play_hazard()
 	_lose_life("Careful! Try the jump and keep going!")
 
 func _make_finish_flag(pos: Vector3) -> void:
