@@ -104,3 +104,14 @@ print("Verified project entry scene, player controls, collectible flow, three-st
 assert "unlocked_level = maxi(unlocked_level, current_level + 1)" in game, "Finishing a stage must persist the next stage unlock"
 assert "damage_cooldown = 1.35" in game, "Hazard hits must be debounced"
 assert "if lives_remaining <= 0 or level_completed:" in game, "Life loss must stop after game over or completion"
+
+# Save/progression invariants: preserve the existing ConfigFile schema and reject invalid progress.
+assert 'clampi(int(save.get_value("progress", "unlocked_level", 1)), 1, 3)' in game, "Loaded unlock progress must stay within the three available levels"
+assert 'clampi(int(save.get_value("progress", "selected_level", 1)), 1, unlocked_level)' in game, "Selected level must never exceed the unlocked level"
+assert 'maxi(int(save.get_value("progress", "total_score", 0)), 0)' in game, "Loaded score must not become negative"
+assert 'if best_time <= 0.0 or elapsed_seconds < best_time:' in game, "Only a first or faster completion may replace the best time"
+assert 'save.get_value("level_%d" % current_level, "best_time", 0.0)' in game, "Best time must remain stored per level"
+assert 'if selected_stage < 1 or selected_stage > unlocked_level:' in game, "Locked levels must not be selectable"
+assert 'if current_level >= 3:' in game, "Final level must not advance beyond the available stage count"
+assert 'var backup_path := SAVE_PATH + ".corrupt-" + str(Time.get_unix_time_from_system())' in game, "Malformed saves must be quarantined, not silently overwritten"
+assert 'if rename_error != OK:' in game and 'if save_error != OK:' in game, "Save recovery and writes must report filesystem failures"
