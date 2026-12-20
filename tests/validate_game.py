@@ -77,6 +77,8 @@ assert "event is InputEventScreenDrag" in game and "follow_camera.rotation_degre
 assert "clampf(follow_camera.rotation_degrees.x" in game, "Touch camera pitch must be clamped"
 assert "camera.global_basis.x" in player and "-camera.global_basis.z" in player, "Player movement must follow camera yaw after orbit"
 assert "camera_right.y = 0.0" in player and "camera_forward.y = 0.0" in player, "Camera-relative movement must remain horizontal"
+assert "var target_yaw := atan2(-direction.x, -direction.z)" in player, "Hero must turn toward movement direction"
+assert "global_rotation.y = lerp_angle(" in player, "Hero facing rotation must be smoothed"
 assert "coin_count < 5" in game
 for action in ("move_left", "move_right", "move_forward", "move_back", "jump"):
     assert f'"{action}"' in player, f"Missing player control: {action}"
