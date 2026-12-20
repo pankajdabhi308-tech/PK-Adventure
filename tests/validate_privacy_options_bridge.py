@@ -17,7 +17,7 @@ required_bridge = (
     "ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED",
     "canRequestAds()",
     "UserMessagingPlatform.showPrivacyOptionsForm(activity",
-    "runOnHostThread",
+    "runOnUiThread",
     '"privacy_options_form_dismissed"',
     "emitSignal(",
 )
