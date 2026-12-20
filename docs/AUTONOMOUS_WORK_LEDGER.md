@@ -2,9 +2,14 @@
 
 Last reviewed: 2026-12-20
 Branch: main
-Last commit: 708f7e007ed505b92e2d500bd3c812ad7b44be29
+Last commit: 2b14af7cd0235f1aa3dc835caafe729ecba5df11
 
 ## Completed Tasks (evidence)
+
+- [x] Added `tests/validate_apk_permissions.py`: parses the merged APK permission report, requires INTERNET, rejects duplicate declarations, and blocks unexpected camera, microphone, contacts, call-log, phone, location, SMS and broad-storage permissions. Parser fixture passed locally on 2026-12-20; real APK execution is pending CI.
+- [x] Wired merged-manifest permission auditing into debug APK and owner-release APK workflows; each workflow now saves a human-readable permission report as a separate artifact (commits 98be90389c8327b6fc17977222f72932dcb12810 and 2b14af7cd0235f1aa3dc835caafe729ecba5df11).
+- [x] Aligned the release workflow's project preflight with the current debug/Godot checks by adding pinned AdMob API and Android export configuration validation before release export (commit 2b14af7cd0235f1aa3dc835caafe729ecba5df11).
+
 
 - [x] Reviewed pinned Poing Studios AdMob v4.3.1 source samples and UMP GDScript wrappers; documented supported banner/interstitial/rewarded/UMP calls and confirmed the previously attempted privacy-options API is absent from this version: `docs/ADMOB_PLUGIN_API_AUDIT.md` (commit 18db5ac552956cbf3a3b0a5ce9476c288321b5a9).
 - [x] Added `tests/validate_admob_api.py` to guard supported API usage, fail-closed consent, reward callback guarding and exclusion of unsupported privacy-options methods (commit 0c337242ca73ba8abd8e823c053b795ec829174e).
@@ -22,6 +27,9 @@ Last commit: 708f7e007ed505b92e2d500bd3c812ad7b44be29
 - [x] APK artifact uploaded and available: artifact ID 17369336577, name PKAdventure-debug-apk, artifact archive size 57,884,487 bytes, SHA-256 4d52e6403c580457ca378bd48142be09543921285679ce660feb94d587fb1214, expires 2027-01-03 13:53 UTC.
 
 ## Pending Tasks
+
+- [ ] Confirm merged APK permission audit output from the newly queued Android workflow; do not treat the local parser fixture as an APK audit.
+- [ ] Add/verify an Android App Bundle (AAB) export and bundle validation path; current release workflow exports an owner-signed APK only.
 
 - [ ] Verify AdMob banner and interstitial runtime behavior on a real Android device; source checks are not runtime proof.
 - [ ] Verify rewarded-ad callback and consent-gating behavior on device.
@@ -45,11 +53,16 @@ Last commit: 708f7e007ed505b92e2d500bd3c812ad7b44be29
 
 ## Last Successful Validation
 
+- Latest new permission-check parser fixture passed locally; workflow execution for commits 258ffb879d74ec57142737301bb51827f2399c8c / 98be90389c8327b6fc17977222f72932dcb12810 / 2b14af7cd0235f1aa3dc835caafe729ecba5df11 was queued/in progress at last check, so no new CI pass is claimed.
+
 - Godot project validation run 50633494184: success (commit 708f7e007ed505b92e2d500bd3c812ad7b44be29).
 - Android APK run 50633494165: success; archive checks, APK v2 signature and package/min/target SDK checks passed; artifact 17369336577 uploaded.
 - Earlier successful APK run 50632570902 also recorded above.
 
 ## Current GitHub Actions Status
+
+- Newest main-branch workflows on commit 2b14af7cd0235f1aa3dc835caafe729ecba5df11: Godot run 50638797447 queued; Android run 50638797402 queued.
+- Earlier intermediate workflow runs were cancelled by subsequent pushes; they are not treated as validation.
 
 - Latest Godot validation: success, run 50633494184.
 - Latest Android APK build: success, run 50633494165; APK artifact 17369336577 is available until 2027-01-03.
@@ -57,8 +70,8 @@ Last commit: 708f7e007ed505b92e2d500bd3c812ad7b44be29
 
 ## Next 5 Tasks
 
-1. Audit merged Android manifest permissions from the APK and document the actual permission set.
-2. Prepare a safe workflow check for unexpected or sensitive Android permissions.
-3. Review startup/runtime logs and Godot warnings for non-gameplay defects.
-4. Research a supported UMP privacy-options route without calling APIs absent from v4.3.1.
-5. Prepare release/AAB readiness checks without accessing or changing owner signing secrets.
+1. Confirm the merged Android manifest permission audit in the latest successful APK workflow and review its uploaded report.
+2. Review startup/runtime logs and Godot warnings for non-gameplay defects.
+3. Research a supported UMP privacy-options route without calling APIs absent from v4.3.1.
+4. Add and validate a Play Store AAB export path alongside the existing owner-signed APK workflow.
+5. Prepare release policy/readiness checks without accessing or changing owner signing secrets.
