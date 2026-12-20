@@ -4,6 +4,7 @@ const PlayerScript = preload("res://scripts/player.gd")
 const AudioManagerScript = preload("res://scripts/audio_manager.gd")
 var audio_manager: Node
 var player: CharacterBody3D
+var follow_camera: Camera3D
 var coin_count: int = 0
 var total_score: int = 0
 var coin_label: Label
@@ -36,6 +37,18 @@ func _ready() -> void:
 	_build_hud()
 	_build_audio()
 	player.set_physics_process(false)
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Drag on the right half of the screen to orbit the third-person camera.
+	# The left half remains available for the movement touch controls.
+	if event is InputEventScreenDrag:
+		var viewport_width := get_viewport().get_visible_rect().size.x
+		if event.position.x >= viewport_width * 0.42 and is_instance_valid(follow_camera):
+			follow_camera.rotation_degrees.y -= event.relative.x * 0.22
+			follow_camera.rotation_degrees.x = clampf(follow_camera.rotation_degrees.x - event.relative.y * 0.16, 12.0, 58.0)
+	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and is_instance_valid(follow_camera):
+		follow_camera.rotation_degrees.y -= event.relative.x * 0.22
+		follow_camera.rotation_degrees.x = clampf(follow_camera.rotation_degrees.x - event.relative.y * 0.16, 12.0, 58.0)
 
 func _process(delta: float) -> void:
 	if damage_cooldown > 0.0:
@@ -377,12 +390,12 @@ func _build_audio() -> void:
 	add_child(audio_manager)
 
 func _build_camera() -> void:
-	var camera := Camera3D.new()
-	camera.position = Vector3(0, 7, 10)
+	follow_camera = Camera3D.new()
+	follow_camera.position = Vector3(0, 7, 10)
 	# Positive X rotation tilts the camera down toward the hero and path.
-	camera.rotation_degrees = Vector3(25, 0, 0)
-	camera.current = true
-	player.add_child(camera)
+	follow_camera.rotation_degrees = Vector3(25, 0, 0)
+	follow_camera.current = true
+	player.add_child(follow_camera)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
