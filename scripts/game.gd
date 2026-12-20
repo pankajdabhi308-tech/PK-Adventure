@@ -18,6 +18,8 @@ var current_level: int = 1
 var unlocked_level: int = 1
 var level_label: Label
 var next_level_button: Button
+var life_label: Label
+var lives_remaining: int = 3
 
 func _ready() -> void:
 	_load_progress()
@@ -70,7 +72,7 @@ func _build_world() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.78, 0.86, 1.0)
+	env.ambient_light_color = [Color(0.78, 0.86, 1.0), Color(0.82, 0.72, 0.96), Color(1.0, 0.72, 0.48)][clampi(current_level - 1, 0, 2)]
 	env.ambient_light_energy = 0.8
 	world_env.environment = env
 	add_child(world_env)
@@ -87,10 +89,11 @@ func _build_world() -> void:
 	_box(self, Vector3(0, 0.5, -17), Vector3(5, 0.6, 4), theme_color.darkened(0.08), "Cloud Platform")
 	_box(self, Vector3(3, 1.1, -23), Vector3(5, 0.6, 4), theme_color.lightened(0.25), "Sunset Platform")
 	_box(self, Vector3(0, 0.2, -30), Vector3(8, 0.6, 6), theme_color, "Finish Meadow")
-	_make_tree(Vector3(-3.0, 0.3, -1.5))
-	_make_tree(Vector3(3.0, 0.3, -1.5))
-	_make_tree(Vector3(-3.0, 0.3, -8.0))
-	_make_tree(Vector3(3.0, 0.3, -8.0))
+	var tree_color := [Color(0.12, 0.48, 0.2), Color(0.28, 0.34, 0.68), Color(0.72, 0.25, 0.12)][clampi(current_level - 1, 0, 2)]
+	_make_tree(Vector3(-3.0, 0.3, -1.5), tree_color)
+	_make_tree(Vector3(3.0, 0.3, -1.5), tree_color)
+	_make_tree(Vector3(-3.0, 0.3, -8.0), tree_color)
+	_make_tree(Vector3(3.0, 0.3, -8.0), tree_color)
 	var coin_positions := [
 		Vector3(0, 1.35, -1.8),
 		Vector3(-1.8, 1.35, -7.5),
@@ -111,7 +114,7 @@ func _build_world() -> void:
 		_make_hazard(Vector3(4.0, 1.82, -24.0))
 	_make_finish_trigger()
 
-func _make_tree(pos: Vector3) -> void:
+func _make_tree(pos: Vector3, leaf_color: Color) -> void:
 	var trunk := MeshInstance3D.new()
 	var trunk_mesh := CylinderMesh.new()
 	trunk_mesh.top_radius = 0.22
@@ -127,7 +130,7 @@ func _make_tree(pos: Vector3) -> void:
 	crown_mesh.height = 1.8
 	crown.mesh = crown_mesh
 	crown.position = pos + Vector3(0, 2.1, 0)
-	crown.material_override = _material(Color(0.12, 0.48, 0.2))
+	crown.material_override = _material(leaf_color)
 	add_child(crown)
 
 func _make_coin(pos: Vector3) -> void:
@@ -186,9 +189,7 @@ func _make_hazard(pos: Vector3) -> void:
 func _on_hazard_body_entered(body: Node3D) -> void:
 	if body != player or level_completed:
 		return
-	player.global_position = Vector3(0, 1.2, 0)
-	player.velocity = Vector3.ZERO
-	message_label.text = "Careful! Try the jump and keep going!"
+	_lose_life("Careful! Try the jump and keep going!")
 
 func _make_finish_flag(pos: Vector3) -> void:
 	var pole := MeshInstance3D.new()
@@ -205,7 +206,7 @@ func _make_finish_flag(pos: Vector3) -> void:
 	flag_mesh.size = Vector3(1.2, 0.7, 0.08)
 	flag.mesh = flag_mesh
 	flag.position = pos + Vector3(0.55, 2.65, 0)
-	flag.material_override = _material(Color(1.0, 0.25, 0.22))
+	flag.material_override = _material([Color(1.0, 0.25, 0.22), Color(0.25, 0.9, 1.0), Color(1.0, 0.85, 0.12)][clampi(current_level - 1, 0, 2)])
 	add_child(flag)
 
 func _build_player() -> void:
@@ -213,6 +214,7 @@ func _build_player() -> void:
 	player.name = "PKHero"
 	player.set_script(PlayerScript)
 	player.position = Vector3(0, 1.2, 0)
+	player.fell_out.connect(_on_player_fell)
 	var collision := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.42
@@ -333,6 +335,9 @@ func _build_hud() -> void:
 	title.text = "PK ADVENTURE"
 	title.add_theme_font_size_override("font_size", 22)
 	column.add_child(title)
+	life_label = Label.new()
+	life_label.text = "Lives: 3"
+	column.add_child(life_label)
 	coin_label = Label.new()
 	coin_label.text = "Coins: 0 / 5"
 	level_label = Label.new()
@@ -392,6 +397,25 @@ func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, act
 	layer.add_child(button)
 
 
+func _on_player_fell() -> void:
+	if not level_completed:
+		_lose_life("You fell off the path! Watch your steps.")
+
+func _lose_life(reason: String) -> void:
+	lives_remaining -= 1
+	life_label.text = "Lives: %d" % maxi(lives_remaining, 0)
+	player.global_position = Vector3(0, 1.2, 0)
+	player.velocity = Vector3.ZERO
+	if lives_remaining <= 0:
+		level_completed = true
+		player.set_physics_process(false)
+		message_label.text = "GAME OVER!\n" + reason
+		restart_button.text = "Retry Level"
+		restart_button.visible = true
+		next_level_button.visible = false
+	else:
+		message_label.text = "%s  Lives left: %d" % [reason, lives_remaining]
+
 func _make_finish_trigger() -> void:
 	var finish_area := Area3D.new()
 	finish_area.name = "FinishTrigger"
@@ -413,6 +437,7 @@ func _on_finish_body_entered(body: Node3D) -> void:
 	level_completed = true
 	_save_best_time()
 	message_label.text = "LEVEL %d COMPLETE!  Coins: %d / 5" % [current_level, coin_count]
+	restart_button.text = "Play Again"
 	best_label.text = _best_time_text()
 	player.velocity = Vector3.ZERO
 	player.set_physics_process(false)
