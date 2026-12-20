@@ -83,7 +83,10 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
+          cp export_presets.cfg /tmp/export_presets.final.cfg
+          sed -i 's/gradle_build\/target_sdk="36"/gradle_build\/target_sdk="34"/' export_presets.cfg
           godot --headless --verbose --path . --install-android-build-template --export-debug "Android" build/PKAdventure-bootstrap.apk
+          mv /tmp/export_presets.final.cfg export_presets.cfg
           test -s build/PKAdventure-bootstrap.apk
 
       - name: Configure Android SDK 36 in Godot 4.3 Gradle template
