@@ -1,6 +1,5 @@
 extends Node
 
-signal consent_ready
 signal rewarded_ad_loaded
 signal rewarded_ad_failed(message: String)
 signal reward_earned(points: int)
@@ -10,7 +9,6 @@ signal reward_earned(points: int)
 const TEST_REWARDED_AD_UNIT_ID := "ca-app-pub-3940256099942544/5224354917"
 const REWARD_POINTS := 50
 
-var privacy_options_available: bool = false
 var _consent_ready: bool = false
 var _rewarded_ad: RewardedAd
 var _reward_claimed_this_show: bool = false
@@ -47,9 +45,8 @@ func _begin_consent_flow() -> void:
 
 func _on_consent_update_success() -> void:
 	var consent_info = UserMessagingPlatform.consent_information
-	privacy_options_available = consent_info.get_is_consent_form_available()
 	if (
-		privacy_options_available
+		consent_info.get_is_consent_form_available()
 		and consent_info.get_consent_status() == ConsentInformation.ConsentStatus.REQUIRED
 	):
 		UserMessagingPlatform.load_consent_form(
@@ -92,25 +89,7 @@ func _complete_consent_flow() -> void:
 		return
 	_consent_ready = true
 	MobileAds.initialize()
-	consent_ready.emit()
 	_load_rewarded_ad()
-
-func can_show_privacy_options() -> bool:
-	return _consent_ready and privacy_options_available
-
-func show_privacy_options() -> void:
-	if not can_show_privacy_options():
-		return
-	UserMessagingPlatform.load_consent_form(
-			_on_privacy_form_loaded,
-			_on_consent_form_load_failed
-	)
-
-func _on_privacy_form_loaded(form: ConsentForm) -> void:
-	form.show(func(error: FormError) -> void:
-		if error:
-			push_warning("PK Adventure: privacy options form error: %s" % error.message)
-	)
 
 func is_rewarded_ad_ready() -> bool:
 	return is_instance_valid(_rewarded_ad) and not _rewarded_showing
