@@ -659,6 +659,9 @@ func _on_finish_body_entered(body: Node3D) -> void:
 	score_label.text = "Score: %d" % total_score
 	_save_progress()
 	_save_best_time()
+	# Interstitials are considered only after a completed level (natural break).
+	# Level progression remains available even when the ad is not loaded.
+	AdsManager.show_interstitial_ad(current_level)
 	message_label.text = "LEVEL %d COMPLETE!  Coins: %d / 5  (+100 bonus)" % [current_level, coin_count]
 	restart_button.text = "Play Again"
 	best_label.text = _best_time_text()
