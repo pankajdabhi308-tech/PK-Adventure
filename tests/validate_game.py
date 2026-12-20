@@ -81,3 +81,7 @@ assert "(+100 bonus)" in game
 
 print("PK Adventure source checks passed.")
 print("Verified project entry scene, player controls, collectible flow, three-stage progression, lives and game-over flow, themed environments, main menu, level selection, finish trigger, replay, and Android export preset.")
+
+assert "unlocked_level = maxi(unlocked_level, current_level + 1)" in game, "Finishing a stage must persist the next stage unlock"
+assert "damage_cooldown = 1.35" in game, "Hazard hits must be debounced"
+assert "if lives_remaining <= 0 or level_completed:" in game, "Life loss must stop after game over or completion"
