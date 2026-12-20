@@ -42,7 +42,19 @@ func _add_key_action(action_name: String, keycode: Key) -> void:
 
 func _physics_process(delta: float) -> void:
 	var input_2d := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var direction := Vector3(input_2d.x, 0.0, input_2d.y)
+	# Resolve movement against the current third-person camera yaw so touch
+	# controls remain intuitive after the player orbits the camera.
+	var camera := get_node_or_null("Camera3D") as Camera3D
+	var camera_right := Vector3.RIGHT
+	var camera_forward := Vector3.FORWARD
+	if is_instance_valid(camera):
+		camera_right = camera.global_basis.x
+		camera_forward = -camera.global_basis.z
+		camera_right.y = 0.0
+		camera_forward.y = 0.0
+		camera_right = camera_right.normalized()
+		camera_forward = camera_forward.normalized()
+	var direction := camera_right * input_2d.x + camera_forward * -input_2d.y
 	if direction.length() > 1.0:
 		direction = direction.normalized()
 	velocity.x = direction.x * move_speed
