@@ -187,3 +187,9 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - Audited the pinned wrapper's Android implementation: its UMP bridge exposes consent-info update, load-consent-form and show-consent-form only. It does not expose Google's dedicated `showPrivacyOptionsForm` call or privacy-options requirement status.
 - Removed the misleading in-game `Privacy options` button rather than presenting the ordinary consent form as a compliant privacy-options entry point. Initial UMP consent refresh and required consent form remain in place; ad requests remain fail-closed unless consent is OBTAINED or NOT_REQUIRED.
 - ⏳ Production ads remain blocked until a native bridge exposes UMP privacy-options requirement status and `showPrivacyOptionsForm`, then that entry point is wired into the game and tested. Rewarded ads currently use Google's test unit only.
+
+
+## Gradle template path correction — 2026-12-20
+
+- Bootstrap Gradle template export passed using Godot 4.3 and AdMob dependencies. The SDK patch step initially failed because Godot 4.3 copies the contents of the Android `app` template directly into `android/build/`; the correct config path is `android/build/config.gradle`, not `android/build/app/config.gradle`.
+- The CI patcher path is corrected. Next run must verify compileSdk 36, targetSdk 36, buildTools 36.0.0, final APK manifest, both ARM ABIs, signature and artifact before this API-level milestone can be marked verified.
