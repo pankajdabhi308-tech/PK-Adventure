@@ -67,8 +67,10 @@ jobs:
 
       - name: Import and validate project
         run: |
-          godot --headless --editor --path . --quit
-          godot --headless --path . --quit-after 5
+          godot --headless --editor --path . --quit 2>&1 | tee /tmp/godot-import.log
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-import.log; then cat /tmp/godot-import.log; exit 1; fi
+          godot --headless --path . --quit-after 5 2>&1 | tee /tmp/godot-smoke.log
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-smoke.log; then cat /tmp/godot-smoke.log; exit 1; fi
           python3 tests/validate_game.py
 
       - name: Export signed release APK
