@@ -1,37 +1,32 @@
-# CI Startup Diagnostics — 2026-12-20
+# Godot 4.3 Headless Startup Investigation — 2026-12-20
 
-## Scope
+## Findings from latest main-branch CI
 
-This note records a non-gameplay startup issue found in the Godot 4.3 headless validation logs. Gameplay files and behavior were not modified.
+- Commit under investigation: `33a15b12019ae8cd23ea72980fb7c76249e1289d`.
+- Godot workflow `50639530485` reported Actions success, but its log contains `AdMob iOS plugin not found. Installing...` followed by `handle_crash: Program crashed with signal 11`.
+- The same headless scene smoke log contains repeated dummy-renderer `Parameter "m" is null` / `mesh_get_surface_count` diagnostics and an `ObjectDB instances leaked at exit` warning.
+- Android workflow `50639530483` passed import, scene smoke, source checks and CI debug key setup; Gradle template installation was still in progress at the last review.
 
-## Evidence
+## Upstream plugin source review
 
-- GitHub Actions run: `50639409835`
-- Commit tested: `d0f96d988be0506698c48fa75e36eaf087c9583b`
-- Godot 4.3 import and scene smoke-test steps were marked successful by Actions.
-- The import log nevertheless contains a native Godot crash report:
-  - `AdMob iOS plugin not found. Installing...`
-  - `handle_crash: Program crashed with signal 11`
-- The scene smoke-test log also reports repeated dummy-renderer errors:
-  - `ERROR: Parameter "m" is null.`
-  - `mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)`
-  - `ObjectDB instances leaked at exit`
-- The workflow currently checks script parse-error strings but does not fail on the native crash marker or dummy-renderer errors. Therefore a green workflow result alone does not establish a clean headless startup.
+Pinned Poing Studios AdMob plugin tag `v4.3.1` was inspected:
 
-## Assessment
+- `platforms/godot_editor/addons/admob/admob.gd` calls `BinaryInstaller.install_missing_binaries_sync()` from the editor plugin's `_enter_tree()`.
+- `platforms/godot_editor/addons/admob/internal/handlers/ios_handler.gd` checks whether the iOS package exists and, if not, prints `AdMob iOS plugin not found. Installing...` before starting an iOS template download.
+- This project targets Android; the iOS message is optional plugin setup, not evidence that the game requires iOS support.
 
-- The crash appears in the editor import phase while the pinned AdMob editor plugin reports an iOS plugin installation attempt. This is a correlation, not a proven root cause.
-- Dummy-renderer mesh messages are emitted during the headless scene smoke test. Their impact on a real Android renderer is unknown.
-- The Godot source checks, AdMob API source checks, Android configuration checks, and source archive upload all passed in run `50639409835`.
-- Android APK run `50639409782` passed its import, smoke-test, and source-check steps at the time of this note; its later Gradle/export/artifact steps were still running.
+This narrows the observed crash to the AdMob editor plugin's synchronous missing-binary installation path during headless editor startup. It does **not** prove which exact native call crashes or establish that Android runtime is affected. No plugin code, project plugin activation, export settings, or gameplay files were changed.
 
-## Safe follow-up
+## Diagnostic tooling
 
-1. Reproduce the import with verbose logging and isolate whether the AdMob editor plugin's iOS installer causes the signal-11 crash.
-2. Check the plugin's documented headless/editor activation behavior before changing plugin activation or installer behavior.
-3. Determine whether dummy-renderer mesh errors originate from project scene resources or Godot's headless renderer. Do not alter gameplay scenes, meshes, controls, or levels before owner gameplay testing.
-4. Harden CI log checks only after the expected benign/non-benign messages are classified, so the workflow neither hides a crash nor creates a false failure.
+Added `tests/validate_godot_startup_log.py` and `tests/test_startup_log_audit.py`:
 
-## Freeze
+- Native crash markers (signal crash / SIGSEGV) are fatal.
+- GDScript parse/load errors are fatal.
+- Dummy-renderer mesh and ObjectDB messages are reported separately as renderer/exit diagnostics.
+- The tool is intentionally not wired into current workflows yet: logs contain the native crash marker, and making workflows fail before isolating plugin behavior would block otherwise useful APK build validation. Wire it after the headless import path is corrected or safely isolated.
 
-No gameplay scripts, scenes, controls, level layouts, rewards, lives, or gameplay UI were changed as part of this diagnostic.
+## Validation
+
+- Local unit tests: 4 passed (native signal 11, script parse error, dummy renderer classification, clean log).
+- Gameplay Freeze maintained. No scenes, hero movement, controls, levels, rewards, enemies, obstacles, lives, progression, or gameplay UI changed.
