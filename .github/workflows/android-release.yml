@@ -19,10 +19,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
+      - name: Set up Android SDK 36
         uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools platforms;android-34 build-tools;34.0.0
+          packages: platform-tools platforms;android-36 build-tools;36.0.0
 
       - name: Install Godot 4.3
         run: |
@@ -37,6 +37,9 @@ jobs:
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
           unzip -q Godot_v4.3-stable_export_templates.tpz -d /tmp/godot-templates
           cp -R /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+
+      - name: Install pinned AdMob plugin and Android libraries
+        run: bash scripts/ci/install_admob_plugin.sh
 
       - name: Configure owner release signing
         env:
@@ -72,27 +75,51 @@ jobs:
           godot --headless --path . --quit-after 5 2>&1 | tee /tmp/godot-smoke.log
           if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/godot-smoke.log; then cat /tmp/godot-smoke.log; exit 1; fi
           python3 tests/validate_game.py
+          python3 tests/validate_ads.py
 
-      - name: Export signed release APK
+      - name: Bootstrap Godot Android Gradle template
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/pk-adventure-debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          mkdir -p build
+          cp export_presets.cfg /tmp/export_presets.release.cfg
+          sed -i 's/gradle_build\/target_sdk="36"/gradle_build\/target_sdk="34"/' export_presets.cfg
+          godot --headless --verbose --path . --install-android-build-template --export-debug "Android" build/PKAdventure-bootstrap.apk
+          mv /tmp/export_presets.release.cfg export_presets.cfg
+          test -s build/PKAdventure-bootstrap.apk
+
+      - name: Configure Android SDK 36 in Godot Gradle template
+        run: python3 scripts/ci/configure_android_gradle.py
+
+      - name: Export owner-signed release APK
         env:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/pk-adventure-release.keystore
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.PK_ADVENTURE_KEY_ALIAS }}
           GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.PK_ADVENTURE_KEYSTORE_PASSWORD }}
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/pk-adventure-debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
           godot --headless --verbose --path . --export-release "Android" build/PKAdventure-release.apk
           test -s build/PKAdventure-release.apk
+          file build/PKAdventure-release.apk
 
-      - name: Verify signed release APK
+      - name: Verify release APK archive, package, API levels and signature
         run: |
           python3 tests/validate_apk.py build/PKAdventure-release.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs build/PKAdventure-release.apk
-          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/PKAdventure-release.apk | grep -F "package: name='com.pkadventure.game'"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs build/PKAdventure-release.apk
+          BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging build/PKAdventure-release.apk)"
+          echo "$BADGING" | grep -F "package: name='com.pkadventure.game'"
+          echo "$BADGING" | grep -F "sdkVersion:'24'"
+          echo "$BADGING" | grep -F "targetSdkVersion:'36'"
 
-      - name: Upload signed release APK
+      - name: Upload owner-signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: PKAdventure-signed-release-apk
+          name: PKAdventure-owner-signed-release-apk
           path: build/PKAdventure-release.apk
           if-no-files-found: error
           retention-days: 30
