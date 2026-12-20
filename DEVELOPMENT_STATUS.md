@@ -114,3 +114,21 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - ⏳ Pending: physical Redmi Android 15 testing remains required for background/resume, multi-touch, movement feel, screen scaling and performance.
 - ⏳ Pending: owner-signed Release APK remains blocked by the previously recorded malformed Base64 content in the existing private secret `PK_ADVENTURE_KEYSTORE_BASE64`. Do not change or replace the owner's signing identity.
 - Next independent task: inspect and strengthen automated save/progression behavior tests without altering the existing save format; then run Godot validation and Debug APK verification.
+
+
+## V4 global Android delivery and save/progression QA — 2026-12-20
+
+- Owner requirement clarified: PK-Adventure is intended as a free-to-play game for public worldwide distribution through Google Play, not a Redmi-only build. Redmi remains one QA target, not the compatibility limit.
+- Compatibility target is now documented as a release gate: test a practical Android device/OS matrix, support the Android ABIs actually exported, validate small/normal/large screens and varied aspect ratios, and set the minimum Android version based on Godot 4.3 support and real QA. No software can guarantee every Android phone; unsupported OS versions, hardware, GPU drivers and memory limits must be disclosed. The current export preset enables only arm64-v8a, so broader 32-bit/other-ABI support is not yet established. iPhone/iOS is a separate port and is not included in the current Android project.
+- Public Play Store release requires the owner's Google Play developer account, identity/verification, store listing, privacy/data-safety declarations, content rating, testing tracks and policy compliance. Account registration may involve a one-time fee and/or verification requirements; no account has been created or fee paid by the assistant. The game itself is planned as free-to-play; this does not mean publishing and maintenance are guaranteed to cost zero.
+- Save/progression QA improvement: commit `f61d71b9c4c9b4017ec7277aaea793116bdc994d` adds assertions for clamped unlock/selection/score values, per-level best-time storage, only replacing best time with a faster run, locked-level selection rejection, final-level bounds and explicit corrupted-save/write failure handling. These are source-level invariants; runtime save/restore and corrupted-file recovery still need engine/device tests.
+- Previously queued automation is now confirmed:
+  - ✅ Verified Complete: Android Debug APK build #120, run `50627369888`, passed on gameplay commit `f5516f4ac200983c9f518b0ad215b17747620fa6`.
+  - ✅ Verified Complete: Android Debug APK build #121, run `50627374574`, passed on test commit `5cfd2062baeefb7a6bd71eea453c3b2ada87d825`. Artifact `PKAdventure-debug-apk`, ID `17367100082`, 23,919,817 bytes, SHA-256 `352461492c0e17e472b4e3df58f07b259f053d1f22fa8ca45101e4b4e9b0d7a8`, expires 2027-01-03.
+  - ✅ Verified Complete: Godot validation #127, run `50627394197`, passed on commit `6bec98d0e08e7e473b6a9f0f8e7661172790dbdf`.
+  - ✅ Verified Complete: Android Debug APK build #122, run `50627394166`, passed on commit `6bec98d0e08e7e473b6a9f0f8e7661172790dbdf`. Artifact `PKAdventure-debug-apk`, ID `17365724512`, 23,919,824 bytes, SHA-256 `49cbc3719f0136da514d9ad113e9d85a8a53df3202d63a1b72663f36b3035d35`, expires 2027-01-03.
+- 🔍 Needs Testing: the newly added save/progression assertions on commit `f61d71b9c4c9b4017ec7277aaea793116bdc994d` have not yet been verified by a workflow for that exact commit.
+- 🔍 Needs Testing: worldwide Android compatibility, device GPU/driver behavior, touch layouts, performance, battery/thermal behavior and real save/restore remain unverified on a device matrix.
+- ⏳ Pending: original owner-signed Release APK remains blocked by the existing malformed Base64 keystore secret recorded above; preserve the original signing identity.
+- ⏳ Pending: Play Store account, developer verification, store assets, privacy/data-safety and content declarations, AAB/release checks and owner approvals.
+- Next independent task: run Godot validation and Debug APK build on the new save/progression test commit, then inspect export configuration and CI verification for ABI/minimum-SDK coverage before expanding compatibility safely.
