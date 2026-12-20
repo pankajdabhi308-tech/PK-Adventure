@@ -31,7 +31,11 @@ for marker in (
     assert marker in game, f"Missing gameplay component: {marker}"
 assert '"collectible_coins"' in game
 assert "AudioManagerScript" in game and "_build_audio()" in game
-assert game.count("_make_hazard(Vector3(") == 3, "Expected three visible hazard challenges"
+assert game.count("_make_hazard(Vector3(") >= 3, "Expected visible hazard challenges in the base and advanced stages"
+assert "current_level >= 2" in game and "current_level >= 3" in game
+assert "func _next_level()" in game and "unlocked_level" in game
+assert '"Level: %d / 3" % current_level' in game
+assert 'next_level_button.text = "Next Level"' in game
 assert "Careful! Try the jump" in game
 assert "audio_manager.play_coin()" in game
 assert "AudioStreamWAV.LOOP_FORWARD" in (ROOT / "scripts/audio_manager.gd").read_text(encoding="utf-8")
@@ -52,4 +56,4 @@ assert "architectures/arm64-v8a=true" in presets
 assert "func _animate_hero(" in player and "ArmLeft" in game and "ShoeRight" in game
 
 print("PK Adventure source checks passed.")
-print("Verified project entry scene, player controls, collectible flow, finish trigger, replay, and Android export preset.")
+print("Verified project entry scene, player controls, collectible flow, three-stage progression, finish trigger, replay, and Android export preset.")
