@@ -8,6 +8,7 @@ required = [
     "scenes/main.tscn",
     "scripts/game.gd",
     "scripts/player.gd",
+    "scripts/audio_manager.gd",
     "export_presets.cfg",
 ]
 for relative in required:
@@ -29,6 +30,9 @@ for marker in (
 ):
     assert marker in game, f"Missing gameplay component: {marker}"
 assert '"collectible_coins"' in game
+assert "AudioManagerScript" in game and "_build_audio()" in game
+assert "audio_manager.play_coin()" in game
+assert "AudioStreamWAV.LOOP_FORWARD" in (ROOT / "scripts/audio_manager.gd").read_text(encoding="utf-8")
 assert "elapsed_seconds" in game and "Time: %02d:%02d" in game
 assert "_load_best_time()" in game and "_save_best_time()" in game
 assert "user://pk_adventure_progress.cfg" in game and "Best: --:--" in game
