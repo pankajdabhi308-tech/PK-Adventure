@@ -89,8 +89,8 @@ for action in ("move_left", "move_right", "move_forward", "move_back", "jump"):
     assert f'"{action}"' in player, f"Missing player control: {action}"
 assert 'name="Android"' in presets
 assert 'gradle_build/use_gradle_build=true' in presets
-assert 'version/min_sdk=24' in presets
-assert 'version/target_sdk=36' in presets
+assert 'gradle_build/min_sdk="24"' in presets
+assert 'gradle_build/target_sdk="36"' in presets
 assert 'AdsManager="*res://scripts/ads_manager.gd"' in project
 assert 'res://addons/admob/plugin.cfg' in project
 assert 'package/unique_name="com.pkadventure.game"' in presets
