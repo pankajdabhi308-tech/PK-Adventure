@@ -150,3 +150,29 @@ Last commit: a3ff3976011801445b2e06cd48cdb2dfab1953f8
 3. Investigate dummy-renderer diagnostics separately from native crash audit; avoid gameplay scene changes.
 4. Verify AdMob/UMP consent and ad callbacks on Redmi only after owner testing begins; keep production IDs disabled.
 5. Prepare Play Store policy/listing checklist and signed AAB validation, with release signing still owner-controlled.
+
+
+## Verified progress — 2026-12-20 (follow-up run)
+
+- [x] Rechecked repository access, main branch and latest commit before changes. Starting commit was `12a25822fc6608094cb9f48d95dbdb0a9e11dd01`.
+- [x] Confirmed Godot validation run `50641775337` succeeded; all 14 job steps passed, including import, scene smoke test, actual startup-log audit and audit unit tests.
+- [x] Confirmed Android debug run `50641775385` succeeded; all 21 job steps passed. Debug APK artifact `PKAdventure-debug-apk` ID `17372691308` is available (58,884,533 bytes; SHA-256 `61dfbfc02aacaad538095b4762c2213d6bc84732975aae779a5ac7edbde63dc0`; expires 2027-01-03). This is not a release-signed APK.
+- [x] Inspected owner release run `50641775336` and its job logs. Signing preflight failed because the supplied `PK_ADVENTURE_KEYSTORE_BASE64` secret is not valid Base64 (`base64: error: invalid input`). No keystore values or passwords were exposed. Release APK/AAB export steps were skipped.
+- [x] Corrected release workflow audit control: startup/project audit now runs only after signing preflight and prior steps succeed, avoiding a misleading secondary “missing startup logs” failure when signing stops the job. Commit: `acf77ce518a375aa2a9c35b693f93cea4659533a`. This workflow-only change does not alter gameplay.
+- [ ] CI validation for commit `acf77ce518a375aa2a9c35b693f93cea4659533a` is pending at ledger update time.
+
+## Updated status
+
+- Last commit: `acf77ce518a375aa2a9c35b693f93cea4659533a`.
+- Last successful Godot validation: run `50641775337` on commit `12a25822fc6608094cb9f48d95dbdb0a9e11dd01`.
+- Last successful Android debug build: run `50641775385` on commit `12a25822fc6608094cb9f48d95dbdb0a9e11dd01`; artifact `17372691308`.
+- Latest owner release attempt: run `50641775336`, failed at signing preflight due to malformed Base64 secret; no signed APK/AAB.
+- Gameplay remains frozen pending owner Redmi testing. No gameplay files were edited.
+
+## Next 5 Tasks
+
+1. Verify Godot and Android Actions triggered by commit `acf77ce518a375aa2a9c35b693f93cea4659533a`.
+2. Re-run release workflow only after the owner corrects the existing keystore Base64 secret; do not generate or replace the signing identity.
+3. Continue non-gameplay CI/security checks and record any newly evidenced fixes.
+4. Review remaining AdMob/UMP implementation against pinned plugin API; keep runtime claims pending device verification.
+5. Prepare Play Store privacy, data-safety, age-rating and listing checklist; no production ad IDs or billing changes.
