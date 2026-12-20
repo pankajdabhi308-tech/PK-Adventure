@@ -2,13 +2,16 @@
 
 Last reviewed: 2026-12-20
 Branch: main
-Last commit: 2b14af7cd0235f1aa3dc835caafe729ecba5df11
+Last commit: b6b3912c5de194ea68459b36a41c88c599030aff
 
 ## Completed Tasks (evidence)
 
 - [x] Added `tests/validate_apk_permissions.py`: parses the merged APK permission report, requires INTERNET, rejects duplicate declarations, and blocks unexpected camera, microphone, contacts, call-log, phone, location, SMS and broad-storage permissions. Parser fixture passed locally on 2026-12-20; real APK execution is pending CI.
 - [x] Wired merged-manifest permission auditing into debug APK and owner-release APK workflows; each workflow now saves a human-readable permission report as a separate artifact (commits 98be90389c8327b6fc17977222f72932dcb12810 and 2b14af7cd0235f1aa3dc835caafe729ecba5df11).
 - [x] Aligned the release workflow's project preflight with the current debug/Godot checks by adding pinned AdMob API and Android export configuration validation before release export (commit 2b14af7cd0235f1aa3dc835caafe729ecba5df11).
+- [x] Added `tests/validate_aab.py` to validate AAB ZIP integrity, safe/unique paths, bundle metadata, base manifest, both Android ABIs, and required Godot game resources; a synthetic AAB fixture passed locally.
+- [x] Added `scripts/ci/set_android_export_format.py` to set Godot 4.3's documented APK/AAB export format without committing a changed export preset; the release workflow restores the original preset after AAB export.
+- [x] Extended the owner release workflow to export a signed Play Store AAB, validate its bundle structure, verify its JAR signature, and upload it as `PKAdventure-owner-signed-play-store-aab`. Static workflow review and local AAB-validator fixture passed; actual release execution remains blocked on owner signing secrets.
 
 
 - [x] Reviewed pinned Poing Studios AdMob v4.3.1 source samples and UMP GDScript wrappers; documented supported banner/interstitial/rewarded/UMP calls and confirmed the previously attempted privacy-options API is absent from this version: `docs/ADMOB_PLUGIN_API_AUDIT.md` (commit 18db5ac552956cbf3a3b0a5ce9476c288321b5a9).
@@ -28,8 +31,8 @@ Last commit: 2b14af7cd0235f1aa3dc835caafe729ecba5df11
 
 ## Pending Tasks
 
-- [ ] Confirm merged APK permission audit output from the newly queued Android workflow; do not treat the local parser fixture as an APK audit.
-- [ ] Add/verify an Android App Bundle (AAB) export and bundle validation path; current release workflow exports an owner-signed APK only.
+- [ ] Confirm merged APK permission audit output from Android run 50638998289; do not treat the parser fixture as a real APK audit.
+- [ ] Execute the new AAB export and signed bundle validation in the owner release workflow after the owner signing secrets are securely configured.
 
 - [ ] Verify AdMob banner and interstitial runtime behavior on a real Android device; source checks are not runtime proof.
 - [ ] Verify rewarded-ad callback and consent-gating behavior on device.
@@ -61,7 +64,7 @@ Last commit: 2b14af7cd0235f1aa3dc835caafe729ecba5df11
 
 ## Current GitHub Actions Status
 
-- Newest main-branch workflows on commit 2b14af7cd0235f1aa3dc835caafe729ecba5df11: Godot run 50638797447 queued; Android run 50638797402 queued.
+- Newest main-branch workflows on commit b6b3912c5de194ea68459b36a41c88c599030aff: Godot run 50638998295 success; Android run 50638998289 in progress at last review.
 - Earlier intermediate workflow runs were cancelled by subsequent pushes; they are not treated as validation.
 
 - Latest Godot validation: success, run 50633494184.
