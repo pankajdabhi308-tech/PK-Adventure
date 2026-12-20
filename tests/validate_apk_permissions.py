@@ -30,7 +30,7 @@ BLOCKED_PERMISSIONS = {
 def validate_permission_report(report: str) -> list[str]:
     """Return normalized permissions or raise ValueError for an unsafe report."""
     permissions = re.findall(
-        r"uses-permission(?:-sdk-\\d+)?:\\s+name='([^']+)'", report
+        r"uses-permission(?:-sdk-\d+)?:\s+name='([^']+)'", report
     )
     if not permissions:
         raise ValueError(
