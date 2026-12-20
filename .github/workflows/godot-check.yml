@@ -51,6 +51,7 @@ jobs:
           python3 tests/validate_game.py
           python3 tests/validate_ads.py
           python3 tests/validate_admob_api.py
+          python3 tests/validate_privacy_options_bridge.py
           python3 tests/validate_android_config.py
           python3 tests/validate_play_store_checklist.py
           python3 -m unittest discover -s tests -p 'test_android_permission_policy.py' -v
