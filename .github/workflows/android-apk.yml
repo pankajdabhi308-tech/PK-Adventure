@@ -65,6 +65,9 @@ jobs:
           python3 tests/validate_ads.py
           python3 tests/validate_admob_api.py
 
+      - name: Run Godot startup log audit unit tests
+        run: python3 -m unittest discover -s tests -p 'test_startup_log_audit.py' -v
+
       - name: Create CI-only debug signing key
         run: |
           keytool -genkeypair -v -keystore "$RUNNER_TEMP/pk-adventure-debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=PK Adventure,C=IN"
