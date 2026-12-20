@@ -14,8 +14,13 @@ var elapsed_seconds: float = 0.0
 var best_time: float = 0.0
 var best_label: Label
 var level_completed: bool = false
+var current_level: int = 1
+var unlocked_level: int = 1
+var level_label: Label
+var next_level_button: Button
 
 func _ready() -> void:
+	_load_progress()
 	_load_best_time()
 	_build_world()
 	_build_player()
@@ -75,15 +80,17 @@ func _build_world() -> void:
 	add_child(sun)
 
 	_box(self, Vector3(0, -5.0, 0), Vector3(90, 1, 90), Color(0.10, 0.42, 0.72), "Ocean Base")
-	_box(self, Vector3(0, 0.0, 0), Vector3(8, 0.6, 8), Color(0.30, 0.70, 0.32), "Starting Island")
-	_box(self, Vector3(0, 0.0, -8), Vector3(8, 0.6, 7), Color(0.35, 0.75, 0.35), "Start Meadow")
-	_box(self, Vector3(0, 0.5, -17), Vector3(5, 0.6, 4), Color(0.45, 0.62, 0.88), "Cloud Platform")
-	_box(self, Vector3(3, 1.1, -23), Vector3(5, 0.6, 4), Color(0.95, 0.62, 0.25), "Sunset Platform")
-	_box(self, Vector3(0, 0.2, -30), Vector3(8, 0.6, 6), Color(0.34, 0.72, 0.39), "Finish Meadow")
+	_box(self, Vector3(0, 0.0, 0), Vector3(8, 0.6, 8), theme_color, "Starting Island")
+	_box(self, Vector3(0, 0.0, -8), Vector3(8, 0.6, 7), theme_color.lightened(0.12), "Start Meadow")
+	_box(self, Vector3(0, 0.5, -17), Vector3(5, 0.6, 4), theme_color.darkened(0.08), "Cloud Platform")
+	_box(self, Vector3(3, 1.1, -23), Vector3(5, 0.6, 4), theme_color.lightened(0.25), "Sunset Platform")
+	_box(self, Vector3(0, 0.2, -30), Vector3(8, 0.6, 6), theme_color, "Finish Meadow")
 	_make_tree(Vector3(-3.0, 0.3, -1.5))
 	_make_tree(Vector3(3.0, 0.3, -1.5))
 	_make_tree(Vector3(-3.0, 0.3, -8.0))
 	_make_tree(Vector3(3.0, 0.3, -8.0))
+	var level_colors := [Color(0.30, 0.70, 0.32), Color(0.68, 0.42, 0.78), Color(0.92, 0.42, 0.24)]
+	var theme_color: Color = level_colors[clampi(current_level - 1, 0, level_colors.size() - 1)]
 	var coin_positions := [
 		Vector3(0, 1.35, -1.8),
 		Vector3(-1.8, 1.35, -7.5),
@@ -97,6 +104,11 @@ func _build_world() -> void:
 	_make_hazard(Vector3(-2.8, 0.72, -8.0))
 	_make_hazard(Vector3(1.55, 1.22, -17.0))
 	_make_hazard(Vector3(4.45, 1.82, -23.0))
+	if current_level >= 2:
+		_make_hazard(Vector3(-1.5, 0.72, -7.0))
+	if current_level >= 3:
+		_make_hazard(Vector3(-1.4, 1.22, -17.0))
+		_make_hazard(Vector3(4.0, 1.82, -24.0))
 	_make_finish_trigger()
 
 func _make_tree(pos: Vector3) -> void:
@@ -323,6 +335,9 @@ func _build_hud() -> void:
 	column.add_child(title)
 	coin_label = Label.new()
 	coin_label.text = "Coins: 0 / 5"
+	level_label = Label.new()
+	level_label.text = "Level: %d / 3" % current_level
+	column.add_child(level_label)
 	column.add_child(coin_label)
 	timer_label = Label.new()
 	timer_label.text = "Time: 00:00"
@@ -338,6 +353,11 @@ func _build_hud() -> void:
 	restart_button.visible = false
 	restart_button.pressed.connect(_restart_level)
 	column.add_child(restart_button)
+	next_level_button = Button.new()
+	next_level_button.text = "Next Level"
+	next_level_button.visible = false
+	next_level_button.pressed.connect(_next_level)
+	column.add_child(next_level_button)
 	pause_button = Button.new()
 	pause_button.text = "Pause"
 	pause_button.pressed.connect(_toggle_pause)
@@ -392,22 +412,33 @@ func _on_finish_body_entered(body: Node3D) -> void:
 		return
 	level_completed = true
 	_save_best_time()
-	message_label.text = "LEVEL COMPLETE!  Coins: %d / 5" % coin_count
+	message_label.text = "LEVEL %d COMPLETE!  Coins: %d / 5" % [current_level, coin_count]
 	best_label.text = _best_time_text()
 	player.velocity = Vector3.ZERO
 	player.set_physics_process(false)
 	restart_button.visible = true
+	if current_level < 3:
+		next_level_button.visible = true
+	else:
+		message_label.text += "\nYou completed PK Adventure!"
+
+func _load_progress() -> void:
+	var save := ConfigFile.new()
+	if save.load("user://pk_adventure_progress.cfg") == OK:
+		unlocked_level = clampi(int(save.get_value("progress", "unlocked_level", 1)), 1, 3)
+	current_level = unlocked_level
 
 func _load_best_time() -> void:
 	var save := ConfigFile.new()
 	if save.load("user://pk_adventure_progress.cfg") == OK:
-		best_time = float(save.get_value("level_one", "best_time", 0.0))
+		best_time = float(save.get_value("level_%d" % current_level, "best_time", 0.0))
 
 func _save_best_time() -> void:
 	if best_time <= 0.0 or elapsed_seconds < best_time:
 		best_time = elapsed_seconds
 		var save := ConfigFile.new()
-		save.set_value("level_one", "best_time", best_time)
+		save.set_value("level_%d" % current_level, "best_time", best_time)
+		save.set_value("progress", "unlocked_level", unlocked_level)
 		save.save("user://pk_adventure_progress.cfg")
 
 func _best_time_text() -> String:
@@ -419,6 +450,18 @@ func _toggle_pause() -> void:
 	var should_pause := not get_tree().paused
 	get_tree().paused = should_pause
 	pause_button.text = "Resume" if should_pause else "Pause"
+
+func _next_level() -> void:
+	if current_level >= 3:
+		return
+	unlocked_level = maxi(unlocked_level, current_level + 1)
+	var save := ConfigFile.new()
+	if save.load("user://pk_adventure_progress.cfg") != OK:
+		save = ConfigFile.new()
+	save.set_value("progress", "unlocked_level", unlocked_level)
+	save.save("user://pk_adventure_progress.cfg")
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 func _restart_level() -> void:
 	get_tree().paused = false
