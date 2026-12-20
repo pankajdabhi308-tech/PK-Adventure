@@ -205,3 +205,19 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - The above is CI evidence, not physical-device proof. Rewarded-ad playback, UMP form display and earned callback still need a real Android device and an AdMob test setup.
 - UMP privacy-options requirement/status and the dedicated `showPrivacyOptionsForm` API are not exposed by the pinned wrapper. The misleading privacy-options button was removed; do not claim privacy-options compliance complete. A native bridge or upgraded verified wrapper is still required before production ads.
 - ⏳ Still pending: banner and interstitial formats; UMP privacy-options native bridge; real-device ad QA; owner AdMob App ID and production ad units; valid original release keystore secret; owner-signed APK/AAB; privacy policy, store listing and Play Console owner actions.
+
+
+## TASK 02 — UMP Privacy Options implementation verified — 2026-12-20
+
+- Candidate code commit: `2a76b5b64f9552921303e01c100a731323194529`.
+- Implementation details: `docs/UMP_PRIVACY_OPTIONS_BRIDGE.md`.
+- Added native Godot 4.3 Android Plugin v2 bridge `scripts/android/PKPrivacyOptionsPlugin.java` for UMP privacy-options requirement status, `canRequestAds()`, user-action-only privacy form presentation and completion/error callback.
+- Added fail-closed ad gating and ad-object cleanup after consent changes in `scripts/ads_manager.gd`.
+- Added a Privacy Options button to the pre-game start menu, visible on Android only when UMP status is REQUIRED. Gameplay HUD, movement, jumping, touch controls, levels, coins, rewards, enemies and progression were not changed.
+- Corrected the installer to use Godot 4.3's actual flattened generated template at `android/build`; explicit UMP 3.2.0 dependency, plugin v2 manifest metadata and Java source are installed into the actual Gradle app source root.
+- Godot validation run `50647655588`: success.
+- Android APK run `50647655584`: success. Native Java compilation passed; template/source integration checks passed; APK export, package and signature checks passed; final APK merged manifest contains `org.godotengine.plugin.v2.PKPrivacyOptions`; DEX contains `PKPrivacyOptionsPlugin`; artifact uploads passed.
+- Debug APK artifact `17374692854`, 57,885,589-byte artifact ZIP; contained APK 159,216,372 bytes; SHA-256 `18d4348694982e0c40b9442e131073b09484d39f0892e6e7ddbbc3fdc946c6cb`. CI debug-signed only, not owner-signed.
+- TASK 02 is marked complete in the authoritative ledger. Progress: **20 completed / 15 remaining**.
+- Verification boundary: the native bridge is compiled and packaged, but actual UMP form display, selection and withdrawal effects still require physical-device consent tests under TASK 07 / TASK 11. Do not claim Redmi runtime verification yet.
+- Existing owner release blocker remains: private `PK_ADVENTURE_KEYSTORE_BASE64` secret previously failed strict Base64 validation. Do not request or reveal its value; do not replace the original signing key.
