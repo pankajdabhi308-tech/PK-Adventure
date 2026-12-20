@@ -37,7 +37,8 @@ for token in required_patcher:
 
 required_ads = (
     'Engine.has_singleton("PKPrivacyOptions")',
-    "get_privacy_options_requirement_status() == 2",
+    "ConsentPolicy.is_privacy_options_required(",
+    "ConsentPolicy.can_request_ads(",
     "_privacy_options_plugin.can_request_ads()",
     "_privacy_options_plugin.show_privacy_options_form()",
     "privacy_options_availability_changed.emit",
@@ -58,6 +59,16 @@ for token in (
 ):
     assert token in game, f"Start-menu privacy options integration missing: {token}"
 assert "func _add_touch_button(" in game and 'for action in ["move_left", "move_right", "move_forward", "move_back", "jump"]' in game
+
+# The tested policy must be the same policy used by AdsManager.
+policy = (ROOT / "scripts/consent_policy.gd").read_text(encoding="utf-8")
+for token in (
+    "static func can_request_ads(",
+    "static func is_privacy_options_required(",
+    "static func should_load_initial_consent_form(",
+    "return consent_info_updated and bridge_available and ump_allows_ads",
+):
+    assert token in policy, f"Consent policy missing tested decision: {token}"
 
 # Keep the pinned v4.3.1 wrapper contract explicit: do not call missing GDScript APIs.
 assert "UserMessagingPlatform.show_privacy_options_form" not in ads
