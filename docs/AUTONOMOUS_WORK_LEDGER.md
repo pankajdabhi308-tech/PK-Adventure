@@ -257,3 +257,30 @@ Last commit: a3ff3976011801445b2e06cd48cdb2dfab1953f8
 3. Resolve the UMP privacy-options/consent withdrawal requirement using only a documented supported API or a compatible approved wrapper approach; do not invent SDK methods.
 4. Continue non-gameplay startup diagnostics and Android memory/performance preparation; no gameplay edits.
 5. Resume owner-signed APK/AAB only after the owner securely corrects the existing keystore Base64 secret, retaining the same signing identity.
+
+
+## Verified progress — 2026-12-20 (Android debug APK and merged manifest)
+
+- [x] Latest Godot project validation on commit `ffb4979415610ae87c6f8704d4c4df7495a89152` completed successfully: run `50642887852`.
+- [x] Android debug APK workflow on the same exact commit completed successfully: run `50642887838`; all job steps passed, including Godot import/scene smoke test, AdMob/config source checks, startup-log audit, Android Gradle template setup, SDK 36 configuration, APK export, archive/package/signature validation, merged-permission policy audit, and both artifact uploads.
+- [x] Downloaded and inspected the actual APK artifact `PKAdventure-debug-apk` (artifact ID `17373440668`). ZIP contained `PKAdventure-debug.apk`, 159,210,430 bytes. Local SHA-256: `e13cc08f1290a6cbf0d34579cf7cab393a1abcd49df62ead5810d2f9083b0a65`. File utility recognizes it as an Android package. CI's `validate_apk.py`, `apksigner verify`, and aapt checks passed for package `com.pkadventure.game`, min SDK 24 and target SDK 36. This is a CI debug APK, not a Play Store release-signed APK.
+- [x] Downloaded and inspected merged manifest permission audit artifact `PKAdventure-android-permission-audit` (artifact ID `17373480268`). Permissions observed: `AD_ID`, `ACCESS_NETWORK_STATE`, `INTERNET`, Google Play Services `AD_ID`, Android ad-services `AD_ID/ATTRIBUTION/TOPICS`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, and the app's `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. No CAMERA, RECORD_AUDIO, contacts, call-log, phone, location, SMS or external-storage permissions appeared. Policy audit passed. Ad/attribution identifiers are relevant to the final Play Console Data safety and Ads declarations; permissions alone do not establish data collection behavior.
+- [ ] Owner-signed release run `50642887855` failed at `Configure owner release signing`: `base64: error: invalid input` while decoding the existing `PK_ADVENTURE_KEYSTORE_BASE64` secret. No signed release APK/AAB was produced. Preserve the existing signing identity.
+- [ ] UMP privacy-options/consent withdrawal path remains unresolved for the pinned wrapper and requires documented compatible integration before release where applicable.
+- No gameplay code, scenes, movement, controls, levels, rewards, enemies, progression or balance were changed. Gameplay remains frozen pending owner Redmi testing.
+
+## Current GitHub Actions status
+
+- Latest verified main code commit: `ffb4979415610ae87c6f8704d4c4df7495a89152`.
+- Godot validation `50642887852`: success.
+- Android debug APK `50642887838`: success; artifact IDs `17373440668` (APK) and `17373480268` (permission report), both not expired at verification time.
+- Owner-signed release `50642887855`: failure at signing preflight due invalid Base64 input.
+- Actual debug APK SHA-256: `e13cc08f1290a6cbf0d34579cf7cab393a1abcd49df62ead5810d2f9083b0a65`.
+
+## Next 5 Tasks
+
+1. Resolve the UMP privacy-options/withdrawal requirement with an officially documented compatible API/wrapper; add source-level tests for the selected path before integrating.
+2. Review the merged manifest's ad identifier and ad-services permissions against the pinned Google Mobile Ads SDK's current policy/data disclosures; document exact data behavior rather than inferring from permission names.
+3. Continue non-gameplay Android startup, memory and performance checks; classify headless renderer warnings without modifying gameplay scenes.
+4. Re-run debug APK CI after any necessary technical changes and retain APK + merged manifest evidence for the exact commit.
+5. Retry owner-signed APK/AAB only after the owner securely corrects the existing Base64 secret while preserving the same permanent keystore; no production ad IDs, billing, Play Console submission or rollout without owner approval.
