@@ -551,6 +551,9 @@ func _on_finish_body_entered(body: Node3D) -> void:
 		return
 	level_completed = true
 	total_score += 100
+	# Persist the next stage unlock as soon as the finish is reached.
+	if current_level < 3:
+		unlocked_level = maxi(unlocked_level, current_level + 1)
 	score_label.text = "Score: %d" % total_score
 	_save_progress()
 	_save_best_time()
