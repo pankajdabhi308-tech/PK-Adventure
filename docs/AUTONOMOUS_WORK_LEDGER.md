@@ -475,3 +475,19 @@ This section supersedes earlier "17-item plan" and "16 items remain" snapshots a
 - Owner release run `50648653927` failed at signing preflight because existing `PK_ADVENTURE_KEYSTORE_BASE64` is invalid Base64; no signed release APK/AAB produced.
 - Actual UMP form presentation and consent withdrawal have not been physically exercised; remain in TASK 07 / TASK 11.
 - No gameplay controls, levels, coins, rewards, enemies, progression or gameplay HUD were changed. Privacy Options entry point is only in the pre-game start menu.
+
+
+## Continuation checkpoint — 2026-12-21 (latest main CI and ad lifecycle guards)
+
+- Main code commit inspected: `baf568a180eed55b8d7f7bc6d14fa75a32025170` — test-only change strengthening AdMob lifecycle source guards in `tests/validate_ads.py`. No gameplay code or assets changed.
+- [x] Godot validation run #279 (`50831152234`) passed all 15 job steps on that commit, including Godot 4.3 import, main-scene smoke, UMP consent policy tests, gameplay/monetization source checks, actual startup-log audit and source artifact upload.
+- [x] Android Debug APK run #274 (`50831152187`) passed all 27 job steps on that commit, including Gradle/SDK 36 configuration, Android export, APK archive/package/signature validation, native UMP bridge packaging, permission audit and artifact uploads.
+- Latest Debug APK artifact: `PKAdventure-debug-apk`, ID `17451161077`, archive size 57,889,251 bytes, SHA-256 `8c19e99d2987772aa7c754d5108b81008dd5c4f506f3c1b8c6951c037ef5b20a`, expires 2027-01-04. This is CI debug-signed only; it is not the owner-signed release.
+- Permission audit artifact: ID `17449673569`, 379 bytes, SHA-256 `b54f13c49e1bc7f28995106079574038c22fd375bafbca4eaa9b9e8693ea4061`.
+- [x] Added `docs/ANDROID_ADMOB_DEVICE_TEST_PLAN.md` (commit `9ab0591cbc08a08b449f6e3d45769fc575cf9f89`) with reproducible Redmi checks for UMP, offline fail-closed behavior, banner/interstitial placement, rewarded +50 exactly-once behavior, privacy withdrawal, app lifecycle and crash/touch/audio observations.
+- [x] The new source guards assert rewarded-ad duplicate-callback protection, interstitial per-level duplicate prevention, dismissal/failure cleanup, consent-withdrawal cleanup and exit-tree release. Latest Godot and Android workflows passed these guards.
+- [ ] Physical-device ad/UMP runtime verification remains open. Source guards and CI do not prove actual ad rendering, UMP form behavior, callbacks or lifecycle on Redmi.
+- [ ] TASK 04 Data Safety audit is documented in `docs/GOOGLE_ADS_DATA_SAFETY_AUDIT.md`, including exact merged APK permission observations and explicit SDK-version/runtime-capture limitations. It is suitable as a draft evidence record, not a final submitted Play Console declaration; packet capture/runtime API tracing and owner declaration remain pending.
+- [ ] Owner release run #42 (`50831152276`) failed at `Configure owner release signing`; exact diagnostic: `base64: error: invalid input`. APK/AAB export and all subsequent verification steps were skipped. No owner-signed release artifact exists. Preserve the original key; do not bypass validation or generate a replacement.
+- Current release secret action remains owner-only: correct the existing `PK_ADVENTURE_KEYSTORE_BASE64` value using the original keystore, without sharing the key/password in chat.
+- No physical Redmi testing, owner-signed APK/AAB, Play Console submission or Play Store publication is claimed.
