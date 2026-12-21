@@ -57,3 +57,18 @@ assert "func _disable_ads_after_consent_change() -> void:" in ads
 assert "_banner_ad.destroy()" in ads and "_release_rewarded_ad()" in ads and "_release_interstitial_ad()" in ads
 assert "func _exit_tree() -> void:" in ads
 assert "_release_interstitial_ad()" in ads and "_release_rewarded_ad()" in ads
+
+
+# User-facing privacy controls must be reachable from the pre-game menu.
+assert 'privacy_options_button.text = "PRIVACY OPTIONS"' in game
+assert "privacy_options_button.pressed.connect(_on_privacy_options_pressed)" in game
+assert "AdsManager.privacy_options_availability_changed.connect(_on_privacy_options_availability_changed)" in game
+assert "_on_privacy_options_availability_changed(AdsManager.is_privacy_options_required())" in game
+assert "privacy_options_button.visible = OS.get_name() == \"Android\" and required" in game
+assert "func _on_privacy_options_pressed() -> void:" in game
+assert "AdsManager.show_privacy_options_form()" in game
+assert "func _on_rewarded_ad_loaded() -> void:" in game
+assert "reward_ad_button.disabled = false" in game
+assert "func _on_rewarded_ad_failed(_reason: String) -> void:" in game
+assert "reward_ad_button.disabled = true" in game
+print("PK Adventure user-facing privacy options and rewarded-ad menu wiring checks passed.")
