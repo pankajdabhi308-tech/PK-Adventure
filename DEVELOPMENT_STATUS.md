@@ -240,3 +240,16 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - Progress: **21 completed / 14 remaining — VERSION 1.3**.
 - Verification boundary: automated policy tests cover the decision gates; they do not simulate the live Google UMP UI, network stack, or physical consent withdrawal. Those runtime cases remain in TASK 07 / TASK 11.
 - Gameplay code, scenes, controls, levels and progression were not changed.
+
+
+## Latest continuation — 2026-12-21
+
+- Main test commit inspected: `baf568a180eed55b8d7f7bc6d14fa75a32025170`.
+- ✅ Godot validation #279 / run `50831152234`: all steps passed, including 15 UMP policy cases, gameplay/AdMob source checks and startup-log audit.
+- ✅ Android Debug APK #274 / run `50831152187`: all steps passed, including SDK 36 Gradle export, APK archive/package/signature checks, native UMP bridge packaging and permission audit.
+- Latest CI Debug APK artifact ID `17451161077`, SHA-256 `8c19e99d2987772aa7c754d5108b81008dd5c4f506f3c1b8c6951c037ef5b20a`. It is debug-signed, not owner-signed.
+- Added `docs/ANDROID_ADMOB_DEVICE_TEST_PLAN.md` for reproducible Redmi testing of UMP, banner, interstitial, rewarded ads, privacy withdrawal and app lifecycle. Physical execution remains pending.
+- Lifecycle source guards passed in the latest workflows; they are not physical-device runtime proof.
+- ❌ Owner Release workflow #42 / run `50831152276` failed at signing preflight: existing `PK_ADVENTURE_KEYSTORE_BASE64` secret produced `base64: error: invalid input`. Release APK/AAB export was skipped.
+- ⏳ Pending: owner correction of the original signing secret, physical Redmi gameplay/ad/consent QA, signed APK/AAB, final policy declarations and Play Store owner approval.
+- No gameplay code was changed in this checkpoint.
