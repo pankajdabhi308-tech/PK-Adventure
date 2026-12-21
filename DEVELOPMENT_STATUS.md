@@ -253,3 +253,10 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - ❌ Owner Release workflow #42 / run `50831152276` failed at signing preflight: existing `PK_ADVENTURE_KEYSTORE_BASE64` secret produced `base64: error: invalid input`. Release APK/AAB export was skipped.
 - ⏳ Pending: owner correction of the original signing secret, physical Redmi gameplay/ad/consent QA, signed APK/AAB, final policy declarations and Play Store owner approval.
 - No gameplay code was changed in this checkpoint.
+
+
+## QA coverage follow-up — 2026-12-21
+
+- Added `tests/validate_ads.py` assertions covering player-facing Privacy Options menu wiring, Android/UMP-required visibility, callback connection, native form invocation and rewarded-ad load/failure UI state.
+- Test commit: `167035a9411b4fa1b5a13f1cdce17ddd792c9a62`.
+- ⏳ CI has not yet reported a run/status for this latest test-only commit. Earlier successful workflows are for its parent code commit, so this new test change remains unverified by CI.
