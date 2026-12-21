@@ -268,3 +268,9 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - Android APK run #278 (`50832176853`) was cancelled; its job retry was accepted but is not yet verified complete.
 - Owner Release run #46 (`50832176912`) failed before export because decoding the existing owner keystore Base64 secret returned `base64: error: invalid input`.
 - ⏳ Owner-signed Release APK/AAB, device runtime QA, packet capture, Play Console declarations and publication are not complete.
+
+
+## Android build retry update — 2026-12-21
+
+- Android APK workflow run #278 (`50832176853`) job retry was accepted and latest observed state is `queued`; completion/artifact not yet verified.
+- Godot Validation #283 is successful; Owner Release #46 remains blocked by invalid Base64 in the existing owner signing secret.
