@@ -498,3 +498,11 @@ This section supersedes earlier "17-item plan" and "16 items remain" snapshots a
 - [x] Added static regression assertions to `tests/validate_ads.py` for the actual player-facing Privacy Options button: Android-only visibility gated by UMP REQUIRED status, signal connection, button callback, native privacy-form invocation, and rewarded-ad menu load/failure state wiring.
 - Test change commit: `167035a9411b4fa1b5a13f1cdce17ddd792c9a62`.
 - [ ] CI for this newest test-only commit has not yet produced a run/status in the connector evidence. Previous successful Android/Godot runs apply to parent code commit `baf568a180eed55b8d7f7bc6d14fa75a32025170`, not this new test commit. Do not claim the new assertions passed until a workflow executes.
+
+
+## Latest CI recheck — 2026-12-21
+
+- New test commit `167035a9411b4fa1b5a13f1cdce17ddd792c9a62` now has Godot project validation run #283 (`50832176792`) completed SUCCESS. The run passed Godot import, game scene smoke test, UMP policy tests, source checks, startup log audit, and archive upload.
+- Android APK workflow run #278 (`50832176853`) was cancelled; its job was explicitly re-run using GitHub Actions job retry (job `156882172787`). The retry was accepted; completion is not yet confirmed here.
+- Owner Release run #46 (`50832176912`) failed at owner signing setup before export. Log confirms `base64: error: invalid input` while decoding the existing `RELEASE_KEYSTORE_BASE64` secret. This is the same invalid original-key Base64 blocker; no key was generated or replaced.
+- No owner-signed APK/AAB exists from this run. Android runtime/Redmi, packet capture, Play Console declarations and publication remain pending.
