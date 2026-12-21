@@ -506,3 +506,10 @@ This section supersedes earlier "17-item plan" and "16 items remain" snapshots a
 - Android APK workflow run #278 (`50832176853`) was cancelled; its job was explicitly re-run using GitHub Actions job retry (job `156882172787`). The retry was accepted; completion is not yet confirmed here.
 - Owner Release run #46 (`50832176912`) failed at owner signing setup before export. Log confirms `base64: error: invalid input` while decoding the existing `RELEASE_KEYSTORE_BASE64` secret. This is the same invalid original-key Base64 blocker; no key was generated or replaced.
 - No owner-signed APK/AAB exists from this run. Android runtime/Redmi, packet capture, Play Console declarations and publication remain pending.
+
+
+## Android build retry update — 2026-12-21
+
+- The cancelled Android APK job from run #278 (`50832176853`) was re-queued successfully via GitHub Actions job retry. Latest observed run state: `queued`; no successful completion or artifact has been verified yet.
+- Godot Validation #283 remains successful.
+- Owner Release #46 remains failed at Base64 decoding of the existing owner keystore secret. No replacement key was created.
