@@ -40,3 +40,20 @@ assert "InterstitialAdLoader.new().load(TEST_INTERSTITIAL_AD_UNIT_ID" in ads
 assert "func show_interstitial_ad(level_number: int) -> bool:" in ads
 assert "AdsManager.show_interstitial_ad(current_level)" in game
 assert "func _exit_tree() -> void:" in ads and "_banner_ad.destroy()" in ads
+# Lifecycle and exactly-once source guards. These are source invariants, not device-runtime proof.
+assert "if _reward_claimed_this_show:" in ads
+assert "_reward_claimed_this_show = true" in ads
+assert "_rewarded_ad.show(listener)" in ads
+assert "func _on_rewarded_dismissed() -> void:" in ads
+assert "func _on_rewarded_failed_to_show(error: AdError) -> void:" in ads
+assert "_release_rewarded_ad()" in ads
+assert "func show_interstitial_ad(level_number: int) -> bool:" in ads
+assert "if level_number == _last_interstitial_level:" in ads
+assert "or _interstitial_showing" in ads
+assert "_interstitial_showing = true" in ads
+assert "func _on_interstitial_closed() -> void:" in ads
+assert "func _on_interstitial_failed_to_show(error: AdError) -> void:" in ads
+assert "func _disable_ads_after_consent_change() -> void:" in ads
+assert "_banner_ad.destroy()" in ads and "_release_rewarded_ad()" in ads and "_release_interstitial_ad()" in ads
+assert "func _exit_tree() -> void:" in ads
+assert "_release_interstitial_ad()" in ads and "_release_rewarded_ad()" in ads
