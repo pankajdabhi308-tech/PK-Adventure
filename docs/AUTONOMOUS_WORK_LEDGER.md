@@ -491,3 +491,10 @@ This section supersedes earlier "17-item plan" and "16 items remain" snapshots a
 - [ ] Owner release run #42 (`50831152276`) failed at `Configure owner release signing`; exact diagnostic: `base64: error: invalid input`. APK/AAB export and all subsequent verification steps were skipped. No owner-signed release artifact exists. Preserve the original key; do not bypass validation or generate a replacement.
 - Current release secret action remains owner-only: correct the existing `PK_ADVENTURE_KEYSTORE_BASE64` value using the original keystore, without sharing the key/password in chat.
 - No physical Redmi testing, owner-signed APK/AAB, Play Console submission or Play Store publication is claimed.
+
+
+## QA coverage follow-up — 2026-12-21
+
+- [x] Added static regression assertions to `tests/validate_ads.py` for the actual player-facing Privacy Options button: Android-only visibility gated by UMP REQUIRED status, signal connection, button callback, native privacy-form invocation, and rewarded-ad menu load/failure state wiring.
+- Test change commit: `167035a9411b4fa1b5a13f1cdce17ddd792c9a62`.
+- [ ] CI for this newest test-only commit has not yet produced a run/status in the connector evidence. Previous successful Android/Godot runs apply to parent code commit `baf568a180eed55b8d7f7bc6d14fa75a32025170`, not this new test commit. Do not claim the new assertions passed until a workflow executes.
