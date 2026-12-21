@@ -260,3 +260,11 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 - Added `tests/validate_ads.py` assertions covering player-facing Privacy Options menu wiring, Android/UMP-required visibility, callback connection, native form invocation and rewarded-ad load/failure UI state.
 - Test commit: `167035a9411b4fa1b5a13f1cdce17ddd792c9a62`.
 - ⏳ CI has not yet reported a run/status for this latest test-only commit. Earlier successful workflows are for its parent code commit, so this new test change remains unverified by CI.
+
+
+## Latest CI recheck — 2026-12-21
+
+- Latest Privacy Options/rewarded-ad UI regression-test commit `167035a9411b4fa1b5a13f1cdce17ddd792c9a62`: Godot Validation run #283 (`50832176792`) passed all 15 workflow steps, including import, scene smoke test, UMP tests and source/startup audits.
+- Android APK run #278 (`50832176853`) was cancelled; its job retry was accepted but is not yet verified complete.
+- Owner Release run #46 (`50832176912`) failed before export because decoding the existing owner keystore Base64 secret returned `base64: error: invalid input`.
+- ⏳ Owner-signed Release APK/AAB, device runtime QA, packet capture, Play Console declarations and publication are not complete.
