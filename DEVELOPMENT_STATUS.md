@@ -274,3 +274,14 @@ A successful Debug APK is not a signed Release APK. Do not claim final release r
 
 - Android APK workflow run #278 (`50832176853`) job retry was accepted and latest observed state is `queued`; completion/artifact not yet verified.
 - Godot Validation #283 is successful; Owner Release #46 remains blocked by invalid Base64 in the existing owner signing secret.
+
+
+## Verified CI continuation — 2026-12-22
+
+- Main branch latest inspected commit: `8a1bc8b70deee9eaee3cbef84b77d26fae16c77c` (`docs: record Android build retry state`). No gameplay source changes were made in this checkpoint.
+- ✅ Godot Validation run `50832679892`: all 15 steps passed, including Godot 4.3 import/startup smoke test, UMP policy tests, gameplay/monetization source checks, and source archive upload.
+- ✅ Android Debug APK run `50832679885`: all 23 substantive steps passed, including Godot 4.3/Gradle export, native UMP bridge compilation and packaging, APK archive/package/signature checks, and merged permission audit.
+- Debug artifact `PKAdventure-debug-apk`, artifact ID `17449644820`, SHA-256 `acd0e68b0236b46e872fb165c5e5d64b4b63d60bebe9ccdf67e65a84a303a552`. This is CI debug-signed and is not an owner-signed release.
+- ❌ Owner Release run `50832680184`: failed at `Configure owner release signing`; runner log confirms `base64: error: invalid input`. The release APK and AAB export steps did not run.
+- Root cause is the current repository secret value for `PK_ADVENTURE_KEYSTORE_BASE64` not being valid Base64 input. The secret is masked in logs, so its exact contents cannot be diagnosed from GitHub output. The original keystore must be re-encoded locally by its owner; do not replace or regenerate the signing key.
+- ⏳ Still pending: correction of the existing original keystore Base64 secret, owner-signed APK/AAB, Redmi physical-device gameplay/UMP/ad lifecycle QA, packet-capture/privacy verification, Play Console declarations and publication. No device-runtime or production-ad claims are made.
