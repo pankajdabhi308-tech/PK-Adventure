@@ -72,3 +72,44 @@ assert "reward_ad_button.disabled = false" in game
 assert "func _on_rewarded_ad_failed(_reason: String) -> void:" in game
 assert "reward_ad_button.disabled = true" in game
 print("PK Adventure user-facing privacy options and rewarded-ad menu wiring checks passed.")
+
+# Consent-gate regression checks: every ad load/show path must remain closed
+# until the current UMP state and native bridge explicitly allow ad requests.
+def function_body(source: str, function_name: str) -> str:
+    marker = f"func {function_name}("
+    start = source.find(marker)
+    assert start >= 0, f"Missing function: {function_name}"
+    next_function = source.find("\nfunc ", start + len(marker))
+    return source[start:] if next_function < 0 else source[start:next_function]
+
+
+complete_consent = function_body(ads, "_complete_consent_flow")
+assert complete_consent.index("if not can_request_ads():") < complete_consent.index("MobileAds.initialize()")
+assert complete_consent.index("if not can_request_ads():") < complete_consent.index("_load_rewarded_ad()")
+assert complete_consent.index("if not can_request_ads():") < complete_consent.index("_load_banner_ad()")
+assert complete_consent.index("if not can_request_ads():") < complete_consent.index("_load_interstitial_ad()")
+
+for guarded_function in (
+    "_load_rewarded_ad",
+    "show_rewarded_ad",
+    "_load_banner_ad",
+    "_load_interstitial_ad",
+    "show_interstitial_ad",
+):
+    body = function_body(ads, guarded_function)
+    assert "_consent_ready" in body, f"{guarded_function} lost its consent gate"
+
+# Only Google's documented test publisher IDs may appear in this project
+# before the owner supplies and approves production AdMob configuration.
+ad_ids = [
+    line.split('"')[1]
+    for line in ads.splitlines()
+    if "ca-app-pub-" in line and '"' in line
+]
+assert ad_ids, "Expected explicit Google test ad unit IDs"
+assert all(ad_id.startswith("ca-app-pub-3940256099942544/") for ad_id in ad_ids), (
+    "Unexpected non-test AdMob ID found; production IDs require owner approval"
+)
+assert len(ad_ids) == 3, "Expected exactly rewarded, banner and interstitial test IDs"
+
+print("PK Adventure consent-gate and test-ad-only regression checks passed.")
